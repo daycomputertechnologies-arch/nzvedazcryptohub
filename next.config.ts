@@ -1,6 +1,9 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/*": ["./emails/auth/*.html"],
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "coin-images.coingecko.com" },

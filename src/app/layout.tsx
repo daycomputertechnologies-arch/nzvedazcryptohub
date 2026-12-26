@@ -15,8 +15,24 @@ export const metadata: Metadata = {
     default: "NZVEDAZ Crypto Hub & Academy",
     template: "%s | NZVEDAZ Crypto Hub & Academy",
   },
-  description: "African-rooted cryptocurrency intelligence, blockchain education and ecosystem platform.",
-  icons: { icon: "/brand/africa-globe.png" },
+  description:
+    "African-rooted cryptocurrency intelligence, blockchain education and ecosystem platform.",
+  keywords:
+    "cryptocurrency, blockchain, education, Africa, crypto hub, NZVEDAZ, learn crypto",
+  authors: [
+    {
+      name: "NZVEDAZ",
+      url: "https://nzvedazcryptohub.io",
+    },
+  ],
+  creator: "NZVEDAZ",
+  publisher: "NZVEDAZ",
+  icons: {
+    icon: "/brand/africa-globe.png",
+    apple: "/brand/hub-logo.png",
+    shortcut: "/brand/hub-logo.png",
+  },
+  viewport: "width=device-width, initial-scale=1",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

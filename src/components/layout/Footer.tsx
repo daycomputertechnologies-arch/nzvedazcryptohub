@@ -1,13 +1,62 @@
+/**
+ * Site footer with navigation links, social links, and legal information.
+ * Contains three column sections: Platform, Education, and Ecosystem,
+ * plus social media links and legal disclaimers.
+ * Accessible with proper heading hierarchy and link relationships.
+ */
 import Image from "next/image";
 import Link from "next/link";
-import { cn } from "@/lib/utils";
 
+/** Footer link item configuration */
 type FooterLinkItem = {
+  /** Link display label */
   label: string;
+  /** Link URL path or external URL */
   href: string;
+  /** Whether the link opens in a new tab */
   external?: boolean;
 };
 
+/** Social link configuration */
+type SocialLink = {
+  /** Display label with platform name */
+  label: string;
+  /** Platform profile URL */
+  href: string;
+  /** Accessible label for screen readers */
+  name: string;
+};
+
+/** Footer social link items */
+const socialLinks: SocialLink[] = [
+  {
+    label: "X (Twitter)",
+    name: "NZVEDAZ on X (Twitter)",
+    href: "https://twitter.com/NzvedazCrypto",
+  },
+  {
+    label: "Facebook",
+    name: "NZVEDAZ on Facebook",
+    href: "https://www.facebook.com/VengieZim/",
+  },
+  {
+    label: "Instagram",
+    name: "NZVEDAZ on Instagram",
+    href: "https://www.instagram.com/nzvedazcryptoacademy/",
+  },
+  {
+    label: "TikTok",
+    name: "NZVEDAZ on TikTok",
+    href: "https://www.tiktok.com/@nzvedazcryptohub",
+  },
+  {
+    label: "YouTube",
+    name: "NZVEDAZ on YouTube",
+    href: "https://youtube.com/@nzvedazcryptohub",
+  },
+];
+
+/** Footer navigation column groupings */
 const columns: { title: string; links: FooterLinkItem[] }[] = [
   {
     title: "Platform",
@@ -39,39 +88,58 @@ const columns: { title: string; links: FooterLinkItem[] }[] = [
   },
 ];
 
-const socialLinks = [
-  { label: "X (Twitter)", name: "NZVEDAZ on X (Twitter)", href: "https://twitter.com/NzvedazCrypto" },
-  { label: "Facebook", name: "NZVEDAZ on Facebook", href: "https://www.facebook.com/VengieZim/" },
-  { label: "Instagram", name: "NZVEDAZ on Instagram", href: "https://www.instagram.com/nzvedazcryptoacademy/" },
-  { label: "TikTok", name: "NZVEDAZ on TikTok", href: "https://www.tiktok.com/@nzvedazcryptohub" },
-  { label: "YouTube", name: "NZVEDAZ on YouTube", href: "https://youtube.com/@nzvedazcryptohub" },
-];
-
-const footerLinkClasses =
-  "inline-flex min-h-11 items-center rounded-md text-sm text-text-secondary transition hover:text-text hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 focus-visible:ring-offset-bg-elevated";
-
-function FooterLink({ href, external, children }: { href: string; external?: boolean; children: string }) {
+/**
+ * Individual footer link component
+ * Renders as Next.js Link for internal links or anchor tag for external/mailto links.
+ */
+function FooterLink({
+  href,
+  external,
+  children,
+}: {
+  href: string;
+  external?: boolean;
+  children: string;
+}) {
   if (external) {
     return (
-      <a href={href} target="_blank" rel="noopener noreferrer" className={footerLinkClasses}>
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="inline-flex min-h-11 items-center rounded-md text-sm text-text-secondary transition hover:text-text hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 focus-visible:ring-offset-bg-elevated"
+      >
         {children}
       </a>
     );
   }
   if (href.startsWith("mailto:")) {
     return (
-      <a href={href} className={cn(footerLinkClasses, "break-all")}>
+      <a
+        href={href}
+        className="inline-flex min-h-11 items-center rounded-md text-sm text-text-secondary transition hover:text-text hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 focus-visible:ring-offset-bg-elevated break-all"
+      >
         {children}
       </a>
     );
   }
   return (
-    <Link href={href} className={footerLinkClasses}>
+    <Link
+      href={href}
+      className="inline-flex min-h-11 items-center rounded-md text-sm text-text-secondary transition hover:text-text hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 focus-visible:ring-offset-bg-elevated"
+    >
       {children}
     </Link>
   );
 }
 
+/**
+ * Site Footer component
+ * - Three-column link grid (Platform, Education, Ecosystem)
+ * - Social media links with external rel=noopener
+ * - Legal disclaimers and copyright
+ * - Email contact link
+ */
 export function Footer() {
   return (
     <footer className="border-t border-border bg-bg-elevated/60">
@@ -81,12 +149,12 @@ export function Footer() {
             <div className="flex items-center gap-3">
               <Image
                 src="/brand/hub-logo-transparent.png"
-                alt=""
+                alt="NZVEDAZ Crypto Hub logo"
                 width={36}
                 height={36}
                 className="h-9 w-9 object-contain"
               />
-              <span className="text-base font-bold tracking-tight text-text">NZVEDAZ Crypto Hub &amp; Academy</span>
+              <span className="text-base font-bold tracking-tight text-text">NZVEDAZ Crypto Hub & Academy</span>
             </div>
             <p className="mt-4 text-sm leading-relaxed text-text-secondary">
               African-rooted cryptocurrency intelligence, blockchain education and ecosystem platform.
@@ -121,7 +189,7 @@ export function Footer() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label={social.name}
-                    className={footerLinkClasses}
+                    className="inline-flex min-h-11 items-center rounded-md text-sm text-text-secondary transition hover:text-text hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 focus-visible:ring-offset-bg-elevated"
                   >
                     {social.label}
                   </a>

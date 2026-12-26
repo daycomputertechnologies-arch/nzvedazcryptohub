@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Search, Star } from "lucide-react";
 import { AssetPanel } from "@/components/bubbles/AssetPanel";
@@ -24,8 +23,7 @@ import {
   type BubbleTimeframe,
 } from "@/lib/bubbles";
 import type { MarketAsset } from "@/lib/market/types";
-import { formatCompactUsd, formatPercent, formatPrice } from "@/lib/format";
-import type { NewsItem } from "@/lib/news/types";
+import { formatPercent } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const DEFAULT_CHART_WIDTH = 800;

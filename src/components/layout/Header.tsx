@@ -1,3 +1,8 @@
+/**
+ * Primary site header with mobile navigation toggle.
+ * Contains logo, navigation links, and action buttons (login/register).
+ * Accessible with keyboard focus and screen reader support.
+ */
 "use client";
 
 import Image from "next/image";
@@ -7,7 +12,16 @@ import { useEffect, useState } from "react";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { cn } from "@/lib/utils";
 
-const navLinks = [
+/** Navigation link configuration */
+type NavLink = {
+  /** Link display text */
+  name: string;
+  /** Link URL path */
+  href: string;
+};
+
+/** Header navigation configuration */
+const navLinks: NavLink[] = [
   { name: "Ecosystem", href: "/ecosystem" },
   { name: "Education", href: "/education" },
   { name: "Intelligence", href: "/intelligence" },
@@ -16,9 +30,17 @@ const navLinks = [
   { name: "Team", href: "/team" },
 ];
 
+/** Focus ring classes for consistent focus styling */
 const focusRingClasses =
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 focus-visible:ring-offset-bg";
 
+/**
+ * Site Header component
+ * - Logo linking to home
+ * - Desktop navigation links
+ * - Mobile navigation toggle
+ * - Login/Register CTA buttons
+ */
 export function Header() {
   const [open, setOpen] = useState(false);
 
@@ -32,7 +54,10 @@ export function Header() {
   }, [open]);
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur">
+    <header
+      className="sticky top-0 z-50 border-b border-border bg-bg/80 backdrop-blur"
+      aria-label="Main site header"
+    >
       <div className="mx-auto flex min-h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -41,7 +66,7 @@ export function Header() {
         >
           <Image
             src="/brand/hub-logo-transparent.png"
-            alt=""
+            alt="NZVEDAZ Crypto Hub logo"
             width={44}
             height={44}
             priority
@@ -50,12 +75,15 @@ export function Header() {
           <span className="flex flex-col leading-tight">
             <span className="text-sm font-bold uppercase tracking-[0.18em] text-text">NZVEDAZ</span>
             <span className="text-[10px] font-medium uppercase tracking-[0.18em] text-text-muted">
-              CRYPTO HUB &amp; ACADEMY
+              CRYPTO HUB & ACADEMY
             </span>
           </span>
         </Link>
 
-        <nav aria-label="Primary" className="hidden items-center gap-7 lg:flex">
+        <nav
+          aria-label="Primary navigation"
+          className="hidden items-center gap-7 lg:flex"
+        >
           {navLinks.map((link) => (
             <Link
               key={link.href}
@@ -96,7 +124,10 @@ export function Header() {
 
       {open ? (
         <div id="mobile-nav" className="border-t border-border bg-bg lg:hidden">
-          <nav aria-label="Mobile primary" className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6 lg:px-8">
+          <nav
+            aria-label="Mobile primary navigation"
+            className="mx-auto flex max-w-7xl flex-col gap-1 px-4 py-4 sm:px-6 lg:px-8"
+          >
             {navLinks.map((link) => (
               <Link
                 key={link.href}

@@ -11,7 +11,7 @@ export type QuizQuestion = {
   explanation: string;
 };
 
-export type LessonAccess = "public" | "member";
+export type LessonAccess = "public" | "mentee";
 
 export type Lesson = {
   slug: string;

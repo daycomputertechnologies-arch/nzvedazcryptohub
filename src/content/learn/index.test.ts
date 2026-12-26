@@ -18,6 +18,13 @@ describe("learn catalogue", () => {
     }
   });
 
+  it("marks advanced lessons as mentee-only", () => {
+    for (const course of learnCourses) {
+      const restricted = course.lessons.filter((lesson) => lesson.access === "mentee");
+      expect(restricted.length).toBeGreaterThanOrEqual(1);
+    }
+  });
+
   it("looks up courses and lessons", () => {
     expect(getCourse("bitcoin-fundamentals")?.title).toBe("Bitcoin Fundamentals");
     expect(getCourse("missing")).toBeUndefined();

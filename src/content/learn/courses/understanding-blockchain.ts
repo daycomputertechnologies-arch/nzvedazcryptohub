@@ -107,7 +107,7 @@ export const understandingBlockchain: Course = {
       slug: "consensus-and-networks",
       title: "Consensus and Networks",
       summary: "How participants agree on one history: proof of work, proof of stake and nodes.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 8,
       blocks: [
         {
@@ -154,7 +154,7 @@ export const understandingBlockchain: Course = {
       slug: "smart-contracts",
       title: "Smart Contracts",
       summary: "Programs on a blockchain and the trust they do, and do not, provide.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 7,
       blocks: [
         {
@@ -201,3 +201,4 @@ export const understandingBlockchain: Course = {
     },
   ],
 };
+

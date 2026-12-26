@@ -66,7 +66,7 @@ export default async function LessonPage({ params }: PageProps) {
       </header>
 
       <div className="mt-10">
-        {lesson.access === "member" ? (
+        {lesson.access === "mentee" ? (
           <LessonGate courseTitle={course.title} />
         ) : (
           <>

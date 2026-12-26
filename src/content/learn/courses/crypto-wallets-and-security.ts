@@ -100,7 +100,7 @@ export const cryptoWalletsAndSecurity: Course = {
       slug: "hardware-wallets",
       title: "Hardware Wallets",
       summary: "How signing devices help and where the remaining risks are.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 7,
       blocks: [
         {
@@ -150,7 +150,7 @@ export const cryptoWalletsAndSecurity: Course = {
       slug: "spotting-scams",
       title: "Spotting Scams",
       summary: "Patterns used in phishing, fake support, rug pulls and impersonation.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 7,
       blocks: [
         {
@@ -199,3 +199,4 @@ export const cryptoWalletsAndSecurity: Course = {
     },
   ],
 };
+

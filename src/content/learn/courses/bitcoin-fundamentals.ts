@@ -105,7 +105,7 @@ export const bitcoinFundamentals: Course = {
       slug: "bitcoin-wallets-and-addresses",
       title: "Wallets and Addresses",
       summary: "Custody choices, address formats and the safety habits that matter.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 7,
       blocks: [
         {
@@ -154,7 +154,7 @@ export const bitcoinFundamentals: Course = {
       slug: "layer-2-and-lightning",
       title: "Layer 2 and Lightning",
       summary: "Why Bitcoin is adding faster payment layers without changing its base rules.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 6,
       blocks: [
         {
@@ -200,3 +200,4 @@ export const bitcoinFundamentals: Course = {
     },
   ],
 };
+

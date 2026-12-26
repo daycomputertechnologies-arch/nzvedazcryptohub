@@ -104,7 +104,7 @@ export const introductionToDefi: Course = {
       slug: "lending-and-yield",
       title: "Lending and Yield",
       summary: "Collateral, interest rates, liquidations and where 'yield' really comes from.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 8,
       blocks: [
         {
@@ -153,7 +153,7 @@ export const introductionToDefi: Course = {
       slug: "defi-risks",
       title: "DeFi Risks",
       summary: "Exploits, oracle failures, rug pulls, bridges and how to limit exposure.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 7,
       blocks: [
         {
@@ -202,3 +202,4 @@ export const introductionToDefi: Course = {
     },
   ],
 };
+

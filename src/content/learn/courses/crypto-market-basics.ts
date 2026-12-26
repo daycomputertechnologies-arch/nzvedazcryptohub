@@ -105,7 +105,7 @@ export const cryptoMarketBasics: Course = {
       slug: "chart-basics",
       title: "Chart Basics",
       summary: "Candlesticks, timeframes and the limits of technical patterns.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 8,
       blocks: [
         {
@@ -153,7 +153,7 @@ export const cryptoMarketBasics: Course = {
       slug: "managing-risk",
       title: "Managing Risk",
       summary: "Position sizing, volatility and emotional discipline.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 7,
       blocks: [
         {
@@ -200,3 +200,4 @@ export const cryptoMarketBasics: Course = {
     },
   ],
 };
+

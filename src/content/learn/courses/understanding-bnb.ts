@@ -110,7 +110,7 @@ export const understandingBnb: Course = {
       slug: "bnb-and-native-assets",
       title: "BNB and Native Assets",
       summary: "Fees, BEP-20 tokens, burns and the supply mechanism.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 6,
       blocks: [
         {
@@ -159,7 +159,7 @@ export const understandingBnb: Course = {
       slug: "bnb-ecosystem",
       title: "The BNB Ecosystem",
       summary: "opBNB, Greenfield, wallets, explorers and the hype to ignore.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 7,
       blocks: [
         {
@@ -205,3 +205,4 @@ export const understandingBnb: Course = {
     },
   ],
 };
+

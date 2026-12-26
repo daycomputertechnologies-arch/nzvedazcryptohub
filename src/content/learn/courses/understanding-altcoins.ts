@@ -108,7 +108,7 @@ export const understandingAltcoins: Course = {
       slug: "evaluating-a-project",
       title: "Evaluating a Project",
       summary: "A checklist for separating a real product from marketing.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 8,
       blocks: [
         {
@@ -159,7 +159,7 @@ export const understandingAltcoins: Course = {
       slug: "stablecoins",
       title: "Stablecoins",
       summary: "How tokens aim to hold a steady value and where they can break.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 6,
       blocks: [
         {
@@ -205,3 +205,4 @@ export const understandingAltcoins: Course = {
     },
   ],
 };
+

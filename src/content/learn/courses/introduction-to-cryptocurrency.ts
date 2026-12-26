@@ -135,7 +135,7 @@ export const introductionToCryptocurrency: Course = {
       slug: "coins-tokens-and-use-cases",
       title: "Coins, Tokens and Use Cases",
       summary: "Why there are thousands of assets and how to judge what one is for.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 8,
       blocks: [
         {
@@ -189,7 +189,7 @@ export const introductionToCryptocurrency: Course = {
       slug: "risks-and-responsible-use",
       title: "Risks and Responsible Use",
       summary: "Volatility, scams, custody mistakes and habits that protect you.",
-      access: "member",
+      access: "mentee",
       estimatedMinutes: 7,
       blocks: [
         {
@@ -238,3 +238,4 @@ export const introductionToCryptocurrency: Course = {
     },
   ],
 };
+

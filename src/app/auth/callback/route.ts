@@ -12,10 +12,10 @@ export async function GET(request: Request) {
   }
 
   try {
-    // Attempt to set the session using the supplied JWT.
-    // The Supabase client method `auth.setSession` accepts a session token
-    // and will create / refresh the auth cookie for the current browser.
-    const { error } = await menteeSupabase.auth.setSession?.({ sessionToken: token });
+    // The Supabase client `auth.setSession` accepts an object with
+    // `access_token` and optionally `refresh_token` (or a full session).
+    // We pass the JWT as the `access_token` to log the user in.
+    const { error } = await menteeSupabase.auth.setSession?.({ access_token: token, refresh_token: '' });
 
     if (error) {
       console.error('setSession error:', error);

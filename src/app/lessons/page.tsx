@@ -1,35 +1,23 @@
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
+import { lessons } from '@/lib/lessons-data';
 
 export default function LessonsPage() {
-  const [lessons, setLessons] = useState<Array<{ id: string; title: string }>>([]);
-  const [loading, setLoading] = useState(true);
+  const [lessonList, setLessonList] = useState<Array<{ id: string; title: string }>>(
+    lessons.map((l) => ({ id: l.id, title: l.title }))
+  );
   const [error, setError] = useState<string | null>(null);
 
+  // No async fetch needed – we use the static data directly.
   useEffect(() => {
-    async function fetchLessons() {
-      try {
-        const res = await fetch('/api/lessons', { cache: 'no-store' });
-        if (!res.ok) throw new Error('Failed to fetch lessons');
-        const data = await res.json();
-        setLessons(data);
-      } catch (e: any) {
-        setError(e.message);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchLessons();
+    // Could perform additional async loading here if desired.
+    setError(null);
   }, []);
-
-  if (loading) {
-    return <p>Loading lessons…</p>;
-  }
 
   if (error) {
     return <p style={{ color: 'red' }}>{error}</p>;
   }
 
-  if (!lessons.length) {
+  if (!lessonList.length) {
     return <p>No lessons found.</p>;
   }
 
@@ -37,7 +25,7 @@ export default function LessonsPage() {
     <div style={{ maxWidth: 600, margin: '2rem auto', padding: '1.5rem' }}>
       <h1>Lessons</h1>
       <ul>
-        {lessons.map((lesson) => (
+        {lessonList.map((lesson) => (
           <li key={lesson.id}>
             <a href={`/lessons/${lesson.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
               {lesson.title}

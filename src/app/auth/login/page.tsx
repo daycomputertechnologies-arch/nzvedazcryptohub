@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { signIn } from 'next-auth/react';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -11,17 +12,12 @@ export default function LoginPage() {
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch('/api/auth/signin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        // On successful sign in, redirect to dashboard
-        window.location.href = '/dashboard';
+      const res = await signIn('credentials', { email, password, redirect: false });
+      if (res?.error) {
+        setError(res.error);
       } else {
-        setError(data.error || 'Sign in failed');
+        // redirect to the originally requested page or dashboard
+        window.location.href = '/dashboard';
       }
     } catch (err) {
       setError('Network error');

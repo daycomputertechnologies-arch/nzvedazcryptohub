@@ -8,9 +8,6 @@ type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: "accepted" | "dismissed"; platform: string }>;
 };
 
-const DISMISS_KEY = "nzvedaz-install-banner-dismissed-at";
-const DISMISS_MS = 7 * 24 * 60 * 60 * 1000;
-
 function isStandalone(): boolean {
   if (typeof window === "undefined") return false;
   return (
@@ -33,24 +30,13 @@ function isIosSafari(): boolean {
   return ios && safari;
 }
 
-function dismissedRecently(): boolean {
-  try {
-    const raw = window.localStorage.getItem(DISMISS_KEY);
-    if (!raw) return false;
-    const t = Number(raw);
-    return Number.isFinite(t) && Date.now() - t < DISMISS_MS;
-  } catch {
-    return false;
-  }
-}
-
 export function InstallAppBanner() {
   const [installEvent, setInstallEvent] = useState<BeforeInstallPromptEvent | null>(null);
   const [show, setShow] = useState(false);
   const [iosHint, setIosHint] = useState(false);
 
   useEffect(() => {
-    if (isStandalone() || !isMobile() || dismissedRecently()) return;
+    if (isStandalone() || !isMobile()) return;
 
     if (isIosSafari()) {
       setIosHint(true);
@@ -71,10 +57,9 @@ export function InstallAppBanner() {
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
 
-    // Fallback: show banner on mobile even if beforeinstallprompt hasn't fired yet,
-    // so user sees install guidance.
+    // Show on every mobile visit (including when beforeinstallprompt has not fired yet).
     const timer = window.setTimeout(() => {
-      if (!isStandalone() && !dismissedRecently()) setShow(true);
+      if (!isStandalone()) setShow(true);
     }, 1500);
 
     return () => {
@@ -85,11 +70,6 @@ export function InstallAppBanner() {
   }, []);
 
   const dismiss = () => {
-    try {
-      window.localStorage.setItem(DISMISS_KEY, String(Date.now()));
-    } catch {
-      // ignore
-    }
     setShow(false);
   };
 
@@ -118,15 +98,15 @@ export function InstallAppBanner() {
     <div
       role="dialog"
       aria-label="Install NZVEDAZ app"
-      className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-md rounded-2xl border border-brand-gold/30 bg-surface/95 p-4 shadow-2xl backdrop-blur"
+      className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-md rounded-2xl border border-brand-gold/40 bg-[#111827] p-4 shadow-2xl"
     >
       <div className="flex items-start gap-3">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-gold/15 text-brand-gold">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-gold/20 text-brand-gold">
           <Download className="h-5 w-5" aria-hidden="true" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-text">Install NZVEDAZ app</p>
-          <p className="mt-1 text-xs text-text-secondary">
+          <p className="text-sm font-semibold text-white">Install NZVEDAZ app</p>
+          <p className="mt-1 text-xs leading-relaxed text-gray-200">
             {iosHint
               ? "Add NZVEDAZ to your Home Screen for faster access."
               : "Install for faster access, full-screen view, and easier learning on mobile."}
@@ -142,7 +122,7 @@ export function InstallAppBanner() {
             <button
               type="button"
               onClick={dismiss}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl px-3 text-sm text-text-muted transition hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl px-3 text-sm font-medium text-gray-100 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               Not now
             </button>
@@ -152,7 +132,7 @@ export function InstallAppBanner() {
           type="button"
           onClick={dismiss}
           aria-label="Dismiss install notification"
-          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-text-muted transition hover:bg-surface-2 hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-gray-200 transition hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </button>

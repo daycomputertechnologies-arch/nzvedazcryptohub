@@ -106,7 +106,7 @@ export function InstallAppBanner() {
         </div>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-white">Install NZVEDAZ app</p>
-          <p className="mt-1 text-xs leading-relaxed text-gray-200">
+          <p className="mt-1 text-xs leading-relaxed text-white/90">
             {iosHint
               ? "Add NZVEDAZ to your Home Screen for faster access."
               : "Install for faster access, full-screen view, and easier learning on mobile."}
@@ -115,14 +115,14 @@ export function InstallAppBanner() {
             <button
               type="button"
               onClick={install}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-gold px-4 text-sm font-semibold text-black transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl bg-brand-blue px-4 text-sm font-semibold text-white transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-gold"
             >
               {iosHint ? "How to install" : "Install"}
             </button>
             <button
               type="button"
               onClick={dismiss}
-              className="inline-flex min-h-10 items-center justify-center rounded-xl px-3 text-sm font-medium text-gray-100 transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
+              className="inline-flex min-h-10 items-center justify-center rounded-xl border border-white/30 px-3 text-sm font-medium text-white transition hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue"
             >
               Not now
             </button>

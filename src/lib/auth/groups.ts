@@ -45,7 +45,7 @@ function normalizeUrl(value: string): string {
   return href;
 }
 
-function getSiteUrl(): string | null {
+export function getSiteUrl(): string | null {
   const raw = process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? "";
   if (raw === "" || !isValidUrl(raw)) return null;
   return normalizeUrl(raw);
@@ -81,8 +81,7 @@ export function isAuthConfigured(group: AccountGroup): boolean {
 export function isAuthCookieName(name: string, group: AccountGroup): boolean {
   const base = AUTH_COOKIE_NAMES[group];
   if (name === base) return true;
-  if (name.startsWith(`${base}.`) && name.length > base.length + 1) return true;
-  return false;
+  return name.startsWith(`${base}.`) && name.length > base.length + 1;
 }
 
 export function recoveryCookieName(group: AccountGroup): string {

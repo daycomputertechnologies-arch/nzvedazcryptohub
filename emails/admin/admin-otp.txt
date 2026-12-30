@@ -1,0 +1,9 @@
+Subject: Your NZVEDAZ admin verification code
+
+Your NZVEDAZ Crypto Hub admin verification code is:
+
+{{ code }}
+
+This code expires in {{ expires_in }} minutes. If you did not request this code, you can safely ignore this email.
+
+{{ current_year }} NZVEDAZ Crypto Hub

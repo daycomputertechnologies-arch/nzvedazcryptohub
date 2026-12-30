@@ -25,7 +25,7 @@ export const placeholderRoutes: Record<
   education: {
     title: "Education",
     description:
-      "Free Learn lessons and the members-only NZVEDAZ Crypto Academy will live here.",
+      "Free Learn lessons and the Mentees-only NZVEDAZ Crypto Academy live here.",
     phase: "a later phase",
   },
   intelligence: {
@@ -56,7 +56,7 @@ export const placeholderRoutes: Record<
   },
   academy: {
     title: "NZVEDAZ Crypto Academy",
-    description: "Members-only advanced education and structured learning.",
+    description: "Mentees-only advanced education and structured learning.",
     phase: "a later phase",
   },
   bubbles: {
@@ -72,13 +72,13 @@ export const placeholderRoutes: Record<
   },
   login: {
     title: "Log in",
-    description: "Member login will arrive with the account system.",
+    description: "Log in to your General or Mentee account.",
     phase: "a later phase",
   },
   register: {
     title: "Create your account",
     description:
-      "Free member registration with email verification will arrive with the account system.",
+      "Create a General account, or register as a paid Academy mentee with your enrolment details.",
     phase: "a later phase",
   },
 };

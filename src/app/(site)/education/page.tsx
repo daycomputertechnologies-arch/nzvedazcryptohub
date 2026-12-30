@@ -1,104 +1,86 @@
 import type { Metadata } from "next";
-import { BookOpen, GraduationCap, Lock, UserCheck } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { learnCourses, toCourseSummary } from "@/content/learn";
-import { CourseCard } from "@/components/education/CourseCard";
+import { CoursesShop } from "@/components/shop/CoursesShop";
 
 export const metadata: Metadata = {
   title: "Education",
   description:
-    "Free beginner lessons in the NZVEDAZ Learn library, verified member resources and the paid NZVEDAZ Crypto Academy.",
+    "Free beginner lessons in the NZVEDAZ Learn library, verified General account features, and the paid NZVEDAZ Crypto Academy for mentees.",
 };
 
 const steps = [
   {
-    icon: BookOpen,
+    number: "01",
     title: "Start with Learn",
-    text: "Public lessons are open to everyone. Read the basics before you create an account.",
+    text: "Work through free, plain-language lessons at your own pace. No account required.",
   },
   {
-    icon: UserCheck,
-    title: "Become a free member",
-    text: "Verify your email to unlock member lessons, progress tracking, quizzes and bookmarks.",
+    number: "02",
+    title: "Create a General account",
+    text: "Verify your email to unlock account features like dashboard, progress tracking, quizzes and bookmarks.",
   },
   {
-    icon: Lock,
+    number: "03",
     title: "Join the Academy",
-    text: "Advanced courses are available to enrolled members with an active entitlement.",
+    text: "Advanced Mentees-only courses are available to enrolled mentees with a verified Mentee account.",
   },
-] as const;
+];
 
 export default function EducationPage() {
-  const preview = learnCourses.slice(0, 4).map(toCourseSummary);
-
   return (
     <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
       <SectionHeading
         eyebrow="Education"
-        title="Learn Crypto. Go Further With the Academy."
-        description="Plain-language lessons for beginners, then a structured path for verified members and enrolled Academy students."
-        align="center"
+        title="A clear path to crypto confidence"
+        description="Plain-language lessons for beginners, then a structured path for verified General accounts and enrolled Academy mentees."
       />
-      <div className="mt-8 flex flex-wrap justify-center gap-3">
-        <ButtonLink href="/learn">Browse Learn Courses</ButtonLink>
-        <ButtonLink href="/academy" variant="secondary">
-          Explore the Academy
-        </ButtonLink>
-      </div>
 
-      <div className="mt-14 grid gap-4 md:grid-cols-3">
-        {steps.map(({ icon: Icon, title, text }) => (
-          <article key={title} className="rounded-2xl border border-border bg-surface/70 p-6">
-            <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-gradient text-white">
-              <Icon aria-hidden="true" className="h-5 w-5" />
-            </span>
-            <h2 className="mt-4 text-lg font-semibold text-text">{title}</h2>
-            <p className="mt-2 text-sm leading-relaxed text-text-secondary">{text}</p>
-          </article>
+      <div className="mt-12 grid gap-8 lg:grid-cols-3">
+        {steps.map((step) => (
+          <div key={step.number} className="rounded-2xl border border-border bg-surface p-6">
+            <p className="text-xs font-semibold tracking-[0.18em] text-brand-teal">{step.number}</p>
+            <h2 className="mt-3 text-lg font-semibold text-text">{step.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-text-secondary">{step.text}</p>
+          </div>
         ))}
       </div>
 
-      <section aria-labelledby="learn-preview-heading" className="mt-16">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="text-xs font-medium uppercase tracking-[0.18em] text-text-muted">
-              Free library
-            </p>
-            <h2 id="learn-preview-heading" className="mt-2 text-2xl font-semibold tracking-tight text-text">
-              Beginner Courses
-            </h2>
+      <div className="mt-14 grid gap-6 lg:grid-cols-2">
+        <div className="flex h-full flex-col rounded-2xl border border-border bg-surface p-6 sm:p-7">
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-text-muted">Learn</p>
+          <h2 className="mt-3 text-2xl font-semibold text-text">Free beginner library</h2>
+          <p className="mt-3 flex-1 text-sm leading-relaxed text-text-secondary">
+            Plain-language courses on cryptocurrency and blockchain. Public lessons are open to
+            everyone. Signed-in General accounts can use account features.
+          </p>
+          <div className="mt-6">
+            <ButtonLink href="/learn">
+              Browse courses <ArrowRight aria-hidden="true" className="h-4 w-4" />
+            </ButtonLink>
           </div>
-          <ButtonLink href="/learn" variant="ghost" size="sm">
-            View all courses
-          </ButtonLink>
         </div>
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {preview.map((course) => (
-            <CourseCard key={course.slug} course={course} />
-          ))}
-        </div>
-      </section>
 
-      <section className="mt-16 rounded-3xl border border-border bg-surface/70 p-6 sm:p-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-start gap-4">
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-gradient text-white">
-              <GraduationCap aria-hidden="true" className="h-5 w-5" />
-            </span>
-            <div>
-              <h2 className="text-xl font-semibold text-text">NZVEDAZ Crypto Academy</h2>
-              <p className="mt-1 max-w-2xl text-sm text-text-secondary">
-                Advanced courses, member resources and structured learning for enrolled students.
-                The Academy catalogue launches with the account and entitlement system.
-              </p>
-            </div>
+        <div className="flex h-full flex-col rounded-2xl border border-brand-teal/20 bg-surface p-6 sm:p-7">
+          <p className="text-xs font-medium uppercase tracking-[0.18em] text-brand-teal">
+            NZVEDAZ Crypto Academy
+          </p>
+          <h2 className="mt-3 text-2xl font-semibold text-text">Structured advanced path</h2>
+          <p className="mt-3 flex-1 text-sm leading-relaxed text-text-secondary">
+            The full eight-course curriculum. Advanced courses, mentee resources and structured
+            learning for enrolled mentees.
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <ButtonLink href="/academy">Explore the Academy</ButtonLink>
+            <ButtonLink href="/register?group=mentee" variant="secondary">
+              Register as mentee
+            </ButtonLink>
           </div>
-          <ButtonLink href="/academy" variant="secondary">
-            Academy details
-          </ButtonLink>
         </div>
-      </section>
+      </div>
+
+      <CoursesShop />
     </div>
   );
 }

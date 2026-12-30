@@ -19,7 +19,7 @@ export default function LearnPage() {
         <SectionHeading
           eyebrow="Education"
           title="Learn Crypto From the Ground Up"
-          description="Short, structured lessons with knowledge checks. Public lessons are open to everyone; member lessons need a verified free account."
+          description="Short, structured lessons with knowledge checks. Public lessons are open to everyone; Mentees-only lessons need a verified Mentee account."
         />
         <ButtonLink href="/education" variant="secondary">
           Education overview
@@ -40,3 +40,4 @@ export default function LearnPage() {
     </div>
   );
 }
+

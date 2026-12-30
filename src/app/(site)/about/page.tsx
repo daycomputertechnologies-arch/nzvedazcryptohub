@@ -5,7 +5,7 @@ import { Mail } from "lucide-react";
 import { BrandLogo } from "@/components/ui/BrandLogo";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { communityInitiatives } from "@/content/ecosystem";
+import { communityInitiatives, ecosystemProducts } from "@/content/ecosystem";
 
 export const metadata: Metadata = {
   title: "About",
@@ -61,6 +61,27 @@ export default function AboutPage() {
             Team names, photographs and organisational details are published only once officially
             confirmed. See the <Link href="/team" className="text-brand-blue hover:underline">Team page</Link> for current placeholders.
           </p>
+        </div>
+      </section>
+
+      <section aria-labelledby="products-heading" className="mt-12">
+        <h2 id="products-heading" className="text-sm font-semibold uppercase tracking-[0.18em] text-text-muted">
+          Decentralised Products
+        </h2>
+        <div className="mt-4 grid gap-4 md:grid-cols-3">
+          {ecosystemProducts.map((product) => (
+            <article key={product.slug} className="rounded-2xl border border-border bg-surface/70 p-6">
+              <BrandLogo
+                src={product.logo}
+                name={product.name}
+                monogram={product.monogram}
+                onLight={product.logoOnLight}
+                size="md"
+              />
+              <h3 className="mt-4 text-lg font-semibold text-text">{product.name}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-text-secondary">{product.role}</p>
+            </article>
+          ))}
         </div>
       </section>
 

@@ -5,7 +5,11 @@ import { AccessBadge } from "@/components/education/AccessBadge";
 import { LessonContent } from "@/components/education/LessonContent";
 import { LessonGate } from "@/components/education/LessonGate";
 import { Quiz } from "@/components/education/Quiz";
+import { LessonActions } from "@/components/education/LessonActions";
 import { getCourse, getLesson, getLessonNeighbours } from "@/content/learn";
+import { resolveLessonAccess } from "@/lib/auth/access";
+import { isAuthConfigured } from "@/lib/auth/groups";
+import { loadAccountSessions } from "@/lib/auth/session";
 import { cn } from "@/lib/utils";
 
 type PageProps = { params: Promise<{ course: string; lesson: string }> };
@@ -27,6 +31,8 @@ export default async function LessonPage({ params }: PageProps) {
   const lesson = getLesson(courseSlug, lessonSlug);
   if (!lesson) notFound();
 
+  const sessions = await loadAccountSessions();
+  const access = resolveLessonAccess(lesson.access, sessions, isAuthConfigured("mentee"));
   const { previous, next } = getLessonNeighbours(course, lesson.slug);
 
   return (
@@ -66,13 +72,19 @@ export default async function LessonPage({ params }: PageProps) {
       </header>
 
       <div className="mt-10">
-        {lesson.access === "mentee" ? (
-          <LessonGate courseTitle={course.title} />
-        ) : (
+        {access === "allow" ? (
           <>
             <LessonContent blocks={lesson.blocks} />
             {lesson.quiz && lesson.quiz.length > 0 ? <Quiz questions={lesson.quiz} /> : null}
+            <LessonActions
+              courseId={course.slug}
+              lessonId={lesson.slug}
+              quizId={lesson.quiz && lesson.quiz.length > 0 ? `${course.slug}/${lesson.slug}` : undefined}
+              quizQuestionCount={lesson.quiz?.length ?? 0}
+            />
           </>
+        ) : (
+          <LessonGate courseTitle={course.title} variant={access} />
         )}
       </div>
 
@@ -102,3 +114,6 @@ export default async function LessonPage({ params }: PageProps) {
     </article>
   );
 }
+
+
+

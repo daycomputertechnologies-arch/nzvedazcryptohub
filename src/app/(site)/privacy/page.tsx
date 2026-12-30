@@ -3,46 +3,49 @@ import { PolicyPage } from "@/components/layout/PolicyPage";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
-  description: "How NZVEDAZ Crypto Hub & Academy handles personal data.",
+  description: "How NZVEDAZ Crypto Hub & Academy handles personal information.",
 };
 
 export default function PrivacyPage() {
   return (
-    <PolicyPage title="Privacy Policy" description="How NZVEDAZ Crypto Hub & Academy handles personal data.">
-      <p>
-        This draft summarises the intended data practices of the platform. It will be replaced by a
-        reviewed policy before launch.
-      </p>
-
-      <h2>What the site collects today</h2>
+    <PolicyPage
+      title="Privacy Policy"
+      description="NZVEDAZ Crypto Hub &amp; Academy is built to collect as little personal information as possible. This page explains how separate General and Mentee accounts and learning data are handled today."
+    >
+      <h2>What we collect now</h2>
       <ul>
-        <li>Standard server logs, which may include IP address, browser details and requested pages.</li>
-        <li>No advertising or analytics trackers. None are added without owner approval.</li>
-        <li>No account data yet, because member accounts have not launched.</li>
+        <li>Information you send us directly, such as an email to our support address.</li>
+        <li>Basic technical data needed to serve the site, such as standard server logs.</li>
+        <li>Account data when you create an account (see below).</li>
       </ul>
 
-      <h2>When member accounts launch</h2>
+      <h2>Account data</h2>
       <ul>
-        <li>Name, email address and password, handled by Supabase Auth. Passwords are hashed and never stored by application code.</li>
+        <li>Account name, email, and authentication data handled by Supabase Auth in separate General and Mentee projects.</li>
         <li>Learning progress, bookmarks, quiz attempts and entitlements linked to your account.</li>
-        <li>Session cookies managed by Supabase server helpers. They are used to keep you signed in.</li>
+        <li>Marketing preference for General accounts when you choose to opt in.</li>
+        <li>Session cookies needed to keep you signed in.</li>
+        <li>Transactional account emails (verification, magic link, reset) through Supabase Auth, and welcome emails through Resend.</li>
       </ul>
 
       <h2>Third-party services</h2>
       <p>
-        Market data comes from CoinGecko, the economic calendar from TradingView, and news
-        headlines from external publishers. Following a link to another site is subject to that
-        site&apos;s privacy policy. Embedded widgets may load resources from their provider.
+        Market data, news, calendars and the AI assistant may be provided by third-party services.
+        When you use those features, those services may receive the data required to answer the
+        request, such as an IP address or the question you submit.
       </p>
 
       <h2>Your choices</h2>
       <p>
-        Members will be able to request account deletion from the account page or by email. We
-        keep data only as long as needed for the service and legal obligations.
+        You can request access, correction, or deletion by emailing{" "}
+        <a href="mailto:enquiries@nzvedazcryptohub.io">enquiries@nzvedazcryptohub.io</a>.
       </p>
 
       <h2>Contact</h2>
-      <p>For privacy questions, contact enquiries@nzvedazcryptohub.io.</p>
+      <p>
+        Privacy questions: <a href="mailto:enquiries@nzvedazcryptohub.io">enquiries@nzvedazcryptohub.io</a>.
+      </p>
     </PolicyPage>
   );
 }
+

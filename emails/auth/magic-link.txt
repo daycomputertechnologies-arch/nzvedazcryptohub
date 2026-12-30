@@ -1,0 +1,12 @@
+Magic link sign-in
+
+Hello {{full_name}},
+
+Use the magic link below to sign in to your NZVEDAZ Crypto Hub account. The link is single‑use and will expire in 24 hours.
+
+{{ .ConfirmationURL }}
+
+If you did not request this email, you can safely ignore it.
+
+NZVEDAZ Crypto Hub &copy; {{current_year}}
+enquiries@nzvedazcryptohub.io

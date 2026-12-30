@@ -1,0 +1,20 @@
+Welcome to NZVEDAZ Crypto Hub
+
+Hello {{full_name}},
+
+Welcome to NZVEDAZ Crypto Hub.
+
+Account group: {{account_group}}
+
+Account access: {{account_summary}}
+
+Go to dashboard: {{dashboard_url}} (sign in anytime)
+
+Account details: {{account_url}} (review your details)
+
+{{#if marketing_opt_in}}Manage marketing preferences: {{preference_copy}} (update anytime)
+{{/if}}
+
+Questions? Contact enquiries@nzvedazcryptohub.io.
+
+NZVEDAZ Crypto Hub &copy; {{current_year}}

@@ -74,7 +74,7 @@ const columns: { title: string; links: FooterLinkItem[] }[] = [
     title: "Education",
     links: [
       { label: "Learn", href: "/learn" },
-      { label: "Academy", href: "/academy" },
+      { label: "Academy", href: "/education", external: false },
     ],
   },
   {
@@ -117,7 +117,7 @@ function FooterLink({
     return (
       <a
         href={href}
-        className="inline-flex min-h-11 items-center rounded-md text-sm text-text-secondary transition hover:text-text hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 focus-visible:ring-offset-bg-elevated break-all"
+        className="inline-flex min-h-11 items-center rounded-md text-sm text-text-secondary transition hover:text-text hover:underline hover:underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 focus-visible:ring-offset-bg-elevated whitespace-nowrap"
       >
         {children}
       </a>

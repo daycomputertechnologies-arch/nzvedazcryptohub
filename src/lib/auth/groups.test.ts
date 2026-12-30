@@ -69,12 +69,17 @@ describe("groups", () => {
     expect(groups.AUTH_COOKIE_NAMES.mentee).toBe("nzvedaz-mentee-auth");
   });
 
-  it("matches only base and base.suffix cookie names", () => {
+  it("matches the base and names with a non-empty suffix only", () => {
     expect(groups.isAuthCookieName("nzvedaz-general-auth", "general")).toBe(true);
     expect(groups.isAuthCookieName("nzvedaz-general-auth.0", "general")).toBe(true);
+    expect(groups.isAuthCookieName("nzvedaz-general-auth.10", "general")).toBe(true);
+    expect(groups.isAuthCookieName("nzvedaz-general-auth.chunk", "general")).toBe(true);
+    expect(groups.isAuthCookieName("nzvedaz-general-auth.01", "general")).toBe(true);
+    expect(groups.isAuthCookieName("nzvedaz-general-auth.", "general")).toBe(false);
     expect(groups.isAuthCookieName("nzvedaz-general-auth0", "general")).toBe(false);
     expect(groups.isAuthCookieName("x.nzvedaz-general-auth", "general")).toBe(false);
     expect(groups.isAuthCookieName("nzvedaz-mentee-auth", "mentee")).toBe(true);
+    expect(groups.isAuthCookieName("nzvedaz-mentee-auth", "general")).toBe(false);
   });
 
   it("returns exact recovery cookie names", () => {

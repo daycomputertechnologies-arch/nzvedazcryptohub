@@ -2,56 +2,55 @@ import type { Metadata } from "next";
 import { PolicyPage } from "@/components/layout/PolicyPage";
 
 export const metadata: Metadata = {
-  title: "Terms of Use",
-  description: "The terms that apply to using NZVEDAZ Crypto Hub & Academy.",
+  title: "Terms of Service",
+  description: "Terms for using NZVEDAZ Crypto Hub & Academy.",
 };
 
 export default function TermsPage() {
   return (
-    <PolicyPage title="Terms of Use" description="The terms that apply to using NZVEDAZ Crypto Hub & Academy.">
-      <p>
-        This draft describes the intended terms of use. It will be replaced by reviewed terms
-        before launch.
-      </p>
-
-      <h2>Educational purpose</h2>
-      <p>
-        Content is provided for education and general information. It is not financial,
-        investment, legal or tax advice. You are responsible for your own decisions.
-      </p>
-
-      <h2>Accounts</h2>
+    <PolicyPage
+      title="Terms of Service"
+      description="These terms set the basic rules for using NZVEDAZ Crypto Hub &amp; Academy. They are a starting point and should be reviewed for your legal needs before a public launch."
+    >
+      <h2>Using the site</h2>
       <ul>
-        <li>Provide accurate information and keep your credentials secure.</li>
-        <li>Do not share your account or attempt to access another member&apos;s data.</li>
-        <li>Do not abuse, scrape at scale, disrupt or attempt to compromise the service.</li>
-        <li>Accounts that break these rules may be restricted.</li>
+        <li>Use the site lawfully and respectfully.</li>
+        <li>Do not attempt to disrupt, scrape abusively or compromise the service.</li>
+        <li>Do not share your account or attempt to access another person&apos;s data.</li>
       </ul>
 
-      <h2>Third-party content and services</h2>
+      <h2>Accounts and access</h2>
+      <ul>
+        <li>General and Mentee accounts are separate Supabase Auth accounts.</li>
+        <li>General accounts can use public lessons and account features.</li>
+        <li>Mentee access is for NZVEDAZ-verified Academy mentees and requires a verified Mentee account.</li>
+        <li>You are responsible for keeping your login credentials secure.</li>
+      </ul>
+
+      <h2>Educational content</h2>
       <p>
-        Market data may be delayed or aggregated. News headlines link to external publishers, and
-        the economic calendar is provided by TradingView. NZVEDAZ does not control those services
-        and is not responsible for their content or availability.
+        Content is for education and information only. It is not financial, investment, legal or tax
+        advice. See the <a href="/disclaimer">Disclaimer</a> for the full notice.
       </p>
 
-      <h2>Payments and Academy access</h2>
+      <h2>Third-party services</h2>
       <p>
-        Paid Academy access is tied to purchases made through the existing Shopify store and to
-        entitlements verified by NZVEDAZ. Refunds and cancellations follow the store&apos;s policy.
+        The site links to and displays data from third-party services. Those services have their own
+        terms and policies, and NZVEDAZ is not responsible for them.
       </p>
 
-      <h2>Intellectual property</h2>
+      <h2>Changes</h2>
       <p>
-        The NZVEDAZ name, logos and original lesson content remain the property of NZVEDAZ or its
-        licensors. Do not republish course material without permission.
+        We may update these terms as the product evolves. The date at the top shows the latest
+        update.
       </p>
 
-      <h2>Changes and contact</h2>
+      <h2>Contact</h2>
       <p>
-        These terms may change. Material changes will be announced on the site. Questions:
-        enquiries@nzvedazcryptohub.io.
+        Questions about these terms: <a href="mailto:enquiries@nzvedazcryptohub.io">enquiries@nzvedazcryptohub.io</a>.
       </p>
     </PolicyPage>
   );
 }
+
+

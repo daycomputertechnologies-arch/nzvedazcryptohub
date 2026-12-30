@@ -4,6 +4,7 @@ import { ButtonLink } from "@/components/ui/ButtonLink";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { coaches, leadership } from "@/content/team";
 import type { TeamMember } from "@/content/team";
+import { CoachBookingForm } from "@/components/booking/CoachBookingForm";
 
 export const metadata: Metadata = {
   title: "Team",
@@ -107,6 +108,16 @@ export default function TeamPage() {
             <TeamCard key={member.role} member={member} showPhone />
           ))}
         </div>
+      </section>
+
+      <section aria-labelledby="booking-heading" className="mt-12">
+        <h2 id="booking-heading" className="text-sm font-semibold uppercase tracking-[0.18em] text-text-muted">
+          Book a Coaching Session
+        </h2>
+        <p className="mt-2 text-sm text-text-secondary">
+          Mentees can book one-on-one sessions with our coaches. Select a coach, topic, and time slot below.
+        </p>
+        <CoachBookingForm coaches={coaches} />
       </section>
 
       <div className="mt-12 flex flex-wrap gap-3">

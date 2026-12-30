@@ -1,0 +1,11 @@
+Subject: Your NZVEDAZ Crypto Hub order {{ order_ref }} is verified
+
+Hi {{ customer_name }},
+
+Good news — your order {{ order_ref }} has been verified and your course access is now active.
+
+You can sign in at {{ site_url }} to get started.
+
+Thank you for joining NZVEDAZ Crypto Hub.
+
+{{ current_year }} NZVEDAZ Crypto Hub

@@ -1,0 +1,14 @@
+Verify your email
+
+Hello {{full_name}},
+
+Thank you for registering with NZVEDAZ Crypto Hub. Please click the link below to verify your email address.
+
+{{ .ConfirmationURL }}
+
+If you did not create an account, you can safely ignore this email.
+
+This verification link will expire in 24 hours.
+
+NZVEDAZ Crypto Hub &copy; {{current_year}}
+enquiries@nzvedazcryptohub.io

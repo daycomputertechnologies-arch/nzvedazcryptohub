@@ -1,170 +1,290 @@
 import { readFileSync } from "fs";
 import path from "path";
+import { Resend } from "resend";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { VerifiedAccount } from "@/lib/auth/session";
+import { getSiteUrl, type AccountGroup } from "@/lib/auth/groups";
 
-const templatesDir = path.join(import.meta.dirname, "../emails/auth");
+export type WelcomeEmailInput = {
+  fullName: string;
+  accountGroup: AccountGroup;
+  siteUrl: string;
+  marketingOptIn: boolean;
+  manageMarketingUrl: string;
+  dashboardUrl: string;
+};
 
-function readTemplate(name: string): string {
-  return readFileSync(path.join(templatesDir, name), "utf-8");
+export type WelcomeEmailContent = {
+  html: string;
+  text: string;
+  subject: string;
+};
+
+export type WelcomeRecipient = { email: string; fullName: string };
+
+export type WelcomeSendResult = "sent" | "already-sent" | "unavailable" | "skipped-after-failure" | "failed";
+
+const templateTokenPattern = /\{\{\s*([a-z_]+)\s*\}\}/g;
+
+function readTemplate(rootDir: string | undefined, name: string, subdir = "auth"): string {
+  // When rootDir is supplied (e.g. in tests), templates are read directly from it.
+  // Otherwise, templates live under <cwd>/emails/<subdir>/<name>.
+  const directory = rootDir ?? path.join(process.cwd(), "emails", subdir);
+  return readFileSync(path.join(directory, name), "utf-8");
 }
 
-/** Escape HTML special characters */
 export function escapeHtml(value: string): string {
   return value
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;")
+    .replace(/\"/g, "&quot;")
     .replace(/'/g, "&#039;");
 }
 
-/** Render the welcome email using the template and supplied data.
- *  placeholder replacement is single‑pass only.
- */
-export function renderWelcomeEmail(
-  input: {
-    fullName: string;
-    accountGroup: string;
-    siteUrl: string;
-    marketingOptIn: boolean;
-    manageMarketingUrl: string;
-    dashboardUrl: string;
-  },
-  rootDir?: string,
-): { html: string; text: string; subject: string } {
-  const now = new Date();
-  const currentYear = now.getFullYear().toString();
-
-  const htmlTemplate = readTemplate("welcome.html");
-  const textTemplate = readTemplate("welcome.txt");
-
-  // Simple placeholder replacement – single pass, no recursive expansion.
-  let html = htmlTemplate
-    .replace("{{full_name}}", escapeHtml(input.fullName))
-    .replace("{{account_group}}", input.accountGroup)
-    .replace("{{dashboard_url}}", input.dashboardUrl)
-    .replace("{{current_year}}", currentYear);
-
-  // Conditional marketing preference line
-  if (input.marketingOptIn) {
-    html = html.replace("{{#if marketing_opt_in}}", "{{preference_copy}}");
-    // Insert the preference copy line; we'll just add a placeholder line.
-    html += `<p style="font-size:16px;line-height:1.6;color:#333333;">
-                <a href="${input.manageMarketingUrl}" target="_blank" style="color:#0066cc;text-decoration:none;font-weight:bold;">
-                  Manage marketing preferences
-                </a>
-              </p>`;
-  } else {
-    // Remove the conditional block if present (it won't be there in our template, but just in case)
-    html = html.replace("{{#if marketing_opt_in}}", "").replace("{{/if}}", "");
-  }
-
-  // Text template replacement
-  let text = textTemplate
-    .replace("{{full_name}}", input.fullName)
-    .replace("{{account_group}}", input.accountGroup)
-    .replace("{{dashboard_url}}", input.dashboardUrl)
-    .replace("{{current_year}}", currentYear);
-
-  if (input.marketingOptIn) {
-    text += `\nManage marketing preferences: ${input.manageMarketingUrl}\n`;
-  }
-
-  const subject = "Welcome to NZVEDAZ Crypto Hub";
-
-  return { html, text, subject };
+function unescapeHtml(value: string): string {
+  return value
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">")
+    .replace(/&quot;/g, '"')
+    .replace(/&#039;/g, "'");
 }
 
-/** Send a welcome email via the Resend API.
- *  Returns the Resend response status (or "failed" on error).
- */
-async function sendViaResend(
-  from: string,
-  to: string,
-  subject: string,
-  html: string,
-  text?: string
-): Promise<{ success: boolean; response?: any }> {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    return { success: false };
-  }
+function removeMarketingConditional(template: string, includeMarketing: boolean): string {
+  return template.replace(/\{\{#if marketing_opt_in\}\}([\s\S]*?)\{\{\/if\}\}/g, (_, block: string) => (includeMarketing ? block : ""));
+}
 
-  const body = {
-    from,
-    to,
-    subject,
-    html,
-    ...(text !== undefined ? { text } : {}),
+function collectTemplateTokens(template: string): string[] {
+  const tokens = new Set<string>();
+  for (const match of template.matchAll(templateTokenPattern)) tokens.add(match[1] as string);
+  return [...tokens];
+}
+
+function renderTemplate(template: string, values: Record<string, string>): string {
+  for (const token of collectTemplateTokens(template)) {
+    if (!(token in values)) throw new Error(`Unknown welcome email template token: ${token}`);
+  }
+  return template.replace(templateTokenPattern, (_, key: string) => values[key]);
+}
+
+export function renderWelcomeEmail(input: WelcomeEmailInput, rootDir?: string): WelcomeEmailContent {
+  const currentYear = new Date().getFullYear().toString();
+  const accountSummary = input.accountGroup === "mentee" ? "Mentees-only lessons" : "public lessons";
+  const accountGroupLabel = input.accountGroup === "mentee" ? "Mentee account" : "General account";
+  const base = {
+    account_group: accountGroupLabel,
+    account_summary: accountSummary,
+    dashboard_url: input.dashboardUrl,
+    account_url: `${input.siteUrl}/account`,
+    current_year: currentYear,
+    preference_copy: input.manageMarketingUrl,
+    marketing_url: input.manageMarketingUrl,
   };
+  const htmlValues = { ...base, full_name: escapeHtml(input.fullName) };
 
-  try {
-    const res = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        "Authorization": `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(body),
-    });
+  const htmlTemplate = removeMarketingConditional(readTemplate(rootDir, "welcome.html"), input.marketingOptIn);
+  const textTemplate = removeMarketingConditional(readTemplate(rootDir, "welcome.txt"), input.marketingOptIn);
 
-    const data = await res.json();
+  const html = renderTemplate(htmlTemplate, htmlValues);
 
-    if (!res.ok) {
-      console.error("Resend API error:", data);
-      return { success: false, response: data };
-    }
-
-    return { success: true, response: data };
-  } catch (err) {
-    console.error("Resend send failed:", err);
-    return { success: false, response: err };
+  // Preserve raw user values in text while stripping template HTML tags.
+  const sentinels: Record<string, string> = {};
+  const textValues: Record<string, string> = { ...base, full_name: input.fullName };
+  for (const [k, v] of Object.entries(textValues)) {
+    const token = `__NZV_${k.toUpperCase()}__`;
+    sentinels[token] = v;
+    textValues[k] = token;
   }
+  let text = renderTemplate(textTemplate, textValues).replace(/<[^>]+>/g, "");
+  for (const [token, value] of Object.entries(sentinels)) {
+    text = text.split(token).join(value);
+  }
+  text = unescapeHtml(text);
+
+  return { html, text, subject: "Welcome to NZVEDAZ Crypto Hub" };
 }
 
-/** Stub implementation of sendWelcomeEmailIfNeeded.
- *  In production this would use the Resend API. If the required
- *  environment variables are missing it returns "unavailable".
- */
 export async function sendWelcomeEmailIfNeeded(
-  account: {
-    email: string;
-    fullName: string;
-    group: string;
-    marketingOptIn: boolean;
-  },
-  _client?: unknown, // Supabase client – not used in stub
-): Promise<"sent" | "already-sent" | "unavailable" | "skipped-after-failure" | "failed"> {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey) {
-    console.warn("Resend API key not configured; welcome email not sent.");
+  account: VerifiedAccount,
+  client: SupabaseClient,
+): Promise<WelcomeSendResult> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.AUTH_EMAIL_FROM?.trim();
+  if (!apiKey || !from) {
+    console.warn("Resend API key or sender is not configured; welcome email not sent.");
+    return "unavailable";
+  }
+  if (account.welcomeEmailSentAt) return "already-sent";
+  const siteUrl = getSiteUrl();
+  if (siteUrl === null) {
+    console.warn("Site URL is not configured; welcome email not sent.");
     return "unavailable";
   }
 
-  // Render the welcome email template.
-  const { html, text, subject } = renderWelcomeEmail({
-    fullName: account.fullName,
-    accountGroup: account.group,
-    siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000",
-    marketingOptIn: account.marketingOptIn,
-    manageMarketingUrl: `${process.env.NEXT_PUBLIC_SITE_URL}/manage-marketing`,
-    dashboardUrl: `${process.env.NEXT_PUBLIC_SITE_URL}/dashboard`,
-  });
-
-  const result = await sendViaResend(
-    // From address – use the verified sender domain configured in Resend.
-    // The .env variable AUTH_EMAIL_FROM is expected to be something like
-    // "onboarding@yourdomain.com" or the part before @ of your verified domain.
-    process.env.AUTH_EMAIL_FROM || "onboarding@yourdomain.com",
-    account.email,
-    subject,
-    html,
-    text ? text : undefined
-  );
-
-  if (result.success) {
-    return "sent";
+  let profile: Record<string, unknown> | null = null;
+  let profileError: { message: string } | null = null;
+  try {
+    const result = await client
+      .from("profiles")
+      .select("full_name, marketing_opt_in, welcome_email_sent_at")
+      .eq("id", account.userId)
+      .maybeSingle();
+    profile = (result.data as Record<string, unknown> | null) ?? null;
+    profileError = result.error;
+  } catch {
+    return "failed";
   }
 
-  // If the API call failed, return failed rather than unavailable.
-  return "failed";
+  if (profileError) {
+    console.warn("Unable to load account profile; welcome email not sent.");
+    return "failed";
+  }
+  if (profile?.welcome_email_sent_at) return "already-sent";
+
+  const fullName = typeof profile?.full_name === "string" ? profile.full_name : account.fullName;
+  const marketingOptIn = profile?.marketing_opt_in === true;
+  const input: WelcomeEmailInput = {
+    fullName,
+    accountGroup: account.group,
+    siteUrl,
+    marketingOptIn,
+    manageMarketingUrl: `${siteUrl}/account#marketing`,
+    dashboardUrl: `${siteUrl}/dashboard`,
+  };
+  const { html, text, subject } = renderWelcomeEmail(input);
+  const resend = new Resend(apiKey);
+  const idempotencyKey = `welcome-${account.group}-${account.userId}`;
+
+  let sendResult: { data: unknown; error: unknown };
+  try {
+    sendResult = (await resend.emails.send({ from, to: account.email, subject, html, text }, { idempotencyKey })) as { data: unknown; error: unknown };
+  } catch {
+    console.warn("Welcome email provider failed; sending was skipped.");
+    return "skipped-after-failure";
+  }
+
+  if (sendResult.error || !sendResult.data) {
+    console.warn("Welcome email provider failed; sending was skipped.");
+    return "skipped-after-failure";
+  }
+
+  try {
+    const rpcResult = await client.rpc("mark_welcome_email_sent");
+    if (rpcResult.error || rpcResult.data !== true) {
+      console.warn("Welcome email sent, but profile update failed.");
+      return "failed";
+    }
+  } catch {
+    console.warn("Welcome email sent, but profile update failed.");
+    return "failed";
+  }
+
+  return "sent";
+}
+
+
+export type OrderVerifiedEmailInput = {
+  to: string;
+  customerName: string;
+  orderRef: string;
+  siteUrl: string;
+};
+
+export type OrderVerifiedSendResult = "sent" | "unavailable" | "failed";
+
+export function renderOrderVerifiedEmail(input: OrderVerifiedEmailInput, rootDir?: string): WelcomeEmailContent {
+  const now = new Date().getFullYear().toString();
+  const values: Record<string, string> = {
+    customer_name: input.customerName,
+    order_ref: input.orderRef,
+    site_url: input.siteUrl,
+    current_year: now,
+  };
+  const html = renderTemplate(readTemplate(rootDir, "order-verified.html", "orders"), { ...values, customer_name: escapeHtml(values.customer_name) });
+  const text = readTemplate(rootDir, "order-verified.txt", "orders");
+  const renderedText = renderTemplate(text, values);
+  return { html, text: renderedText, subject: `Your NZVEDAZ order ${input.orderRef} is verified` };
+}
+
+export async function sendOrderVerifiedEmail(
+  input: OrderVerifiedEmailInput,
+): Promise<OrderVerifiedSendResult> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.AUTH_EMAIL_FROM?.trim();
+  if (!apiKey || !from) {
+    console.warn("Resend API key or sender is not configured; order confirmation not sent.");
+    return "unavailable";
+  }
+  let content: WelcomeEmailContent;
+  try {
+    content = renderOrderVerifiedEmail(input);
+  } catch (err) {
+    console.warn("Order confirmation template failed to render.", err);
+    return "failed";
+  }
+
+  const resend = new Resend(apiKey);
+  try {
+    const result = (await resend.emails.send({ from, to: input.to, subject: content.subject, html: content.html, text: content.text })) as { data: unknown; error: unknown };
+    if (result.error || !result.data) {
+      console.warn("Order confirmation email failed to send.");
+      return "failed";
+    }
+    return "sent";
+  } catch {
+    console.warn("Order confirmation email provider failed.");
+    return "failed";
+  }
+}
+
+
+
+export type AdminOtpEmailInput = {
+  to: string;
+  code: string;
+  expiresInMinutes: number;
+};
+
+export type AdminOtpSendResult = "sent" | "unavailable" | "failed";
+
+export function renderAdminOtpEmail(input: AdminOtpEmailInput, rootDir?: string): WelcomeEmailContent {
+  const now = new Date().getFullYear().toString();
+  const values: Record<string, string> = {
+    code: input.code,
+    expires_in: String(input.expiresInMinutes),
+    current_year: now,
+  };
+  const html = renderTemplate(readTemplate(rootDir, "admin-otp.html", "admin"), values);
+  const text = renderTemplate(readTemplate(rootDir, "admin-otp.txt", "admin"), values);
+  return { html, text, subject: "Your NZVEDAZ admin verification code" };
+}
+
+export async function sendAdminOtpEmail(input: AdminOtpEmailInput): Promise<AdminOtpSendResult> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from = process.env.AUTH_EMAIL_FROM?.trim();
+  if (!apiKey || !from) {
+    console.warn("Resend API key or sender is not configured; admin OTP not sent.");
+    return "unavailable";
+  }
+  let content: WelcomeEmailContent;
+  try {
+    content = renderAdminOtpEmail(input);
+  } catch (err) {
+    console.warn("Admin OTP template failed to render.", err);
+    return "failed";
+  }
+
+  const resend = new Resend(apiKey);
+  try {
+    const result = (await resend.emails.send({ from, to: input.to, subject: content.subject, html: content.html, text: content.text })) as { data: unknown; error: unknown };
+    if (result.error || !result.data) {
+      console.warn("Admin OTP email failed to send.");
+      return "failed";
+    }
+    return "sent";
+  } catch {
+    console.warn("Admin OTP email provider failed.");
+    return "failed";
+  }
 }

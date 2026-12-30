@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { AccessBadge } from "@/components/education/AccessBadge";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { getCourse } from "@/content/learn";
+import { buildAuthPageHref } from "@/lib/auth/urls";
 
 type PageProps = { params: Promise<{ course: string }> };
 
@@ -39,7 +40,7 @@ export default async function CoursePage({ params }: PageProps) {
 
       <header className="mt-6">
         <p className="text-xs font-medium uppercase tracking-[0.18em] text-text-muted">
-          {course.level} · {course.lessons.length} lessons · {totalMinutes} min
+          {course.level} • {course.lessons.length} lessons • {totalMinutes} min
         </p>
         <h1 className="mt-3 text-3xl font-bold tracking-tight text-text sm:text-4xl">
           {course.title}
@@ -79,13 +80,12 @@ export default async function CoursePage({ params }: PageProps) {
 
       <div className="mt-10 rounded-2xl border border-border bg-surface/70 p-6">
         <p className="text-sm text-text-secondary">
-          Member lessons unlock with a verified free account. Advanced courses live in the
-          NZVEDAZ Crypto Academy.
+          Mentees-only lessons need a verified Mentee account. Free public lessons stay open to everyone.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
-          <ButtonLink href="/register">Create free account</ButtonLink>
-          <ButtonLink href="/academy" variant="secondary">
-            Explore the Academy
+          <ButtonLink href={buildAuthPageHref("/register", { group: "general" })}>Create General account</ButtonLink>
+          <ButtonLink href={buildAuthPageHref("/login", { group: "mentee" })} variant="secondary">
+            Mentee log in
           </ButtonLink>
         </div>
       </div>

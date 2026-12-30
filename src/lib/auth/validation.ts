@@ -1,10 +1,6 @@
 import { z } from "zod";
 
-export const emailSchema: z.ZodType<string> = z.string().email();
-
-export const passwordSchema: z.ZodType<string> = z.string().min(8).max(72);
-
-export const fullNameSchema: z.ZodType<string> = z.string().min(2).max(100);
+export type AuthIntent = "password" | "magic-link" | "resend-verification";
 
 export function normalizeEmail(value: string): string {
   return value.trim().toLowerCase();
@@ -13,6 +9,18 @@ export function normalizeEmail(value: string): string {
 export function normalizeFullName(value: string): string {
   return value.trim().replace(/\s+/g, " ");
 }
+
+export const emailSchema: z.ZodType<string> = z.preprocess(
+  (value) => (typeof value === "string" ? normalizeEmail(value) : value),
+  z.string().email(),
+);
+
+export const passwordSchema: z.ZodType<string> = z.string().min(8).max(72);
+
+export const fullNameSchema: z.ZodType<string> = z.preprocess(
+  (value) => (typeof value === "string" ? normalizeFullName(value) : value),
+  z.string().min(2).max(100),
+);
 
 export function parseOptIn(value: unknown): boolean {
   if (value === undefined || value === null) return false;
@@ -28,7 +36,7 @@ export function parseOptIn(value: unknown): boolean {
 
 export const loginFormSchema: z.ZodType<{
   email: string;
-  intent: "password" | "magic-link" | "resend-verification";
+  intent: AuthIntent;
   group: "general" | "mentee";
   password?: string;
   next?: string;
@@ -37,16 +45,26 @@ export const loginFormSchema: z.ZodType<{
     email: emailSchema,
     intent: z.enum(["password", "magic-link", "resend-verification"]),
     group: z.enum(["general", "mentee"]),
-    password: passwordSchema.optional(),
+    password: z.string().optional(),
     next: z.string().optional(),
   })
   .superRefine((value, ctx) => {
-    if (value.intent === "password" && !value.password) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["password"],
-        message: "Password is required for the password intent",
-      });
+    if (value.intent === "password") {
+      if (!value.password) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["password"],
+          message: "Enter your password.",
+        });
+        return;
+      }
+      if (!passwordSchema.safeParse(value.password).success) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["password"],
+          message: "Password must be 8 to 72 characters.",
+        });
+      }
     }
   });
 
@@ -75,3 +93,31 @@ export const registerFormSchema: z.ZodType<{
       });
     }
   });
+
+export const passwordUpdateFormSchema: z.ZodType<{
+  password: string;
+  confirmPassword: string;
+  group: "general" | "mentee";
+}> = z
+  .object({
+    password: passwordSchema,
+    confirmPassword: passwordSchema,
+    group: z.enum(["general", "mentee"]),
+  })
+  .superRefine((value, ctx) => {
+    if (value.password !== value.confirmPassword) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["confirmPassword"],
+        message: "Passwords do not match.",
+      });
+    }
+  });
+
+export const forgotPasswordFormSchema: z.ZodType<{
+  email: string;
+  group: "general" | "mentee";
+}> = z.object({
+  email: emailSchema,
+  group: z.enum(["general", "mentee"]),
+});

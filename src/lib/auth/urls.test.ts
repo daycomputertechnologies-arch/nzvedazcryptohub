@@ -22,7 +22,13 @@ describe("urls", () => {
 
   it("buildCallbackUrl produces the correct callback URL string with encoded next param", () => {
     const result = buildCallbackUrl("https://nzvedaz.invalid", "general", "/dashboard?tab=1");
-    expect(result).toBe("/auth/callback?group=general&next=%2Fdashboard%3Ftab%3D1");
+    expect(result).toBe("https://nzvedaz.invalid/auth/callback?group=general&next=%2Fdashboard%3Ftab%3D1");
+  });
+
+  it("preserves a configured site path prefix in callback URLs", () => {
+    expect(buildCallbackUrl("https://nzvedaz.example/app", "mentee", "/learn")).toBe(
+      "https://nzvedaz.example/app/auth/callback?group=mentee&next=%2Flearn",
+    );
   });
 
   it("buildAuthPageHref keeps only expected query parameters", () => {

@@ -9,7 +9,7 @@ test("homepage renders core sections and saves screenshot", async ({ page }, tes
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Understand Crypto. Navigate Blockchain. Build the Future.");
   await expect(page.getByRole("region", { name: /Live top 10 cryptocurrencies/i })).toBeVisible();
   await expect(page.getByRole("heading", { name: "The NZVEDAZ Ecosystem" })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Learn the Technology. Master the Market." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Learn crypto. Then go deeper." })).toBeVisible();
   await expect(page.getByRole("heading", { name: "The Market at a Glance" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Latest Crypto News" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Economic Calendar" })).toBeVisible();

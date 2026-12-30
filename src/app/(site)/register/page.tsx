@@ -1,14 +1,33 @@
 import type { Metadata } from "next";
-import { PlaceholderPage } from "@/components/ui/PlaceholderPage";
-import { placeholderRoutes } from "@/content/placeholders";
-
-const content = placeholderRoutes.register;
+import { RegisterForm } from "@/components/auth/RegisterForm";
+import { isAuthConfigured, resolveDefaultGroup } from "@/lib/auth/groups";
+import { resolveSafeNextPath } from "@/lib/auth/urls";
 
 export const metadata: Metadata = {
-  title: content.title,
-  robots: { index: false },
+  title: "Register",
+  robots: { index: false, follow: false },
 };
 
-export default function RegisterPage() {
-  return <PlaceholderPage {...content} />;
+type PageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function RegisterPage({ searchParams }: PageProps) {
+  const sp = await searchParams;
+  const group = resolveDefaultGroup(typeof sp.group === "string" ? sp.group : undefined);
+  const next = resolveSafeNextPath(typeof sp.next === "string" ? sp.next : "/dashboard");
+
+  return (
+    <main className="px-4 py-16 sm:px-6">
+      <RegisterForm
+        key={group}
+        group={group}
+        next={next}
+        configuredGroups={{
+          general: isAuthConfigured("general"),
+          mentee: isAuthConfigured("mentee"),
+        }}
+      />
+    </main>
+  );
 }

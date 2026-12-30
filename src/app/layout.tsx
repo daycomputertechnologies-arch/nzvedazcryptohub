@@ -28,6 +28,13 @@ export const metadata: Metadata = {
   ],
   creator: "NZVEDAZ",
   publisher: "NZVEDAZ",
+  applicationName: "NZVEDAZ Crypto Hub",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    title: "NZVEDAZ",
+    statusBarStyle: "black-translucent",
+  },
   icons: {
     icon: "/brand/africa-globe.png",
     apple: "/brand/hub-logo.png",
@@ -38,6 +45,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  themeColor: "#f5b400",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

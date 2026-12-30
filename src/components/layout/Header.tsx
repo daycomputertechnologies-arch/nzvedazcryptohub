@@ -10,6 +10,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ButtonLink } from "@/components/ui/ButtonLink";
+import { InstallAppButton } from "@/components/ui/InstallAppButton";
 import type { AccountGroup } from "@/lib/auth/groups";
 import { cn } from "@/lib/utils";
 
@@ -108,6 +109,7 @@ export function Header({ accounts = [], activeGroup = null, logoutAction }: Head
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
+          <InstallAppButton className="mr-1" />
           {signedIn ? (
             <>
               <ButtonLink href="/dashboard" variant="ghost" size="sm">
@@ -185,6 +187,7 @@ export function Header({ accounts = [], activeGroup = null, logoutAction }: Head
               </Link>
             ))}
             <div className="mt-3 flex flex-col gap-2 border-t border-border pt-4">
+              <InstallAppButton className="w-full justify-center" />
               {signedIn ? (
                 <>
                   {activeAccount ? (

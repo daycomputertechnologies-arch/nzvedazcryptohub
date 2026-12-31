@@ -33,7 +33,7 @@ export const metadata: Metadata = {
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "NZVEDAZ Crypto Hub & Academy",
+    title: "Nzvedaz Crypto Hub",
     statusBarStyle: "black-translucent",
   },
   icons: {

@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "NZVEDAZ Crypto Hub & Academy",
-    short_name: "NZVEDAZ Crypto Hub & Academy",
+    name: "Nzvedaz Crypto Hub",
+    short_name: "Nzvedaz Crypto Hub",
     description:
       "African-rooted cryptocurrency intelligence, blockchain education and ecosystem platform.",
     start_url: "/",

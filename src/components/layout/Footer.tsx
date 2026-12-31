@@ -201,7 +201,7 @@ export function Footer() {
 
         <div className="mt-12 flex flex-col gap-4 border-t border-border pt-6 text-xs leading-relaxed text-text-muted">
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-            <p>© 2026 NZVEDAZ Crypto Hub. All rights reserved.</p>
+            <p>© 2027 NZVEDAZ Crypto Hub. All rights reserved.</p>
             <p className="w-fit rounded-full border border-border px-3 py-1 font-medium text-text-secondary">
               Not financial advice.
             </p>

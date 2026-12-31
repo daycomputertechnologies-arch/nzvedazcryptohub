@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Poppins } from "next/font/google";
 import type { ReactNode } from "react";
+import { StartupLoader } from "@/components/ui/StartupLoader";
 import "./globals.css";
 
 const poppins = Poppins({
@@ -36,9 +37,12 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
   },
   icons: {
-    icon: "/brand/africa-globe.png",
-    apple: "/brand/hub-logo.png",
-    shortcut: "/brand/hub-logo.png",
+    icon: [
+      { url: "/icons/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+    shortcut: "/icons/favicon-32.png",
   },
 };
 
@@ -55,6 +59,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <a href="#main" className="skip-link">
           Skip to content
         </a>
+        <StartupLoader />
         {children}
       </body>
     </html>

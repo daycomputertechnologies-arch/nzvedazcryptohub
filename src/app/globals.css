@@ -95,6 +95,114 @@
   }
 }
 
+.startup-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1.5rem;
+  background-color: var(--color-bg);
+  color: var(--color-text-secondary);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 300ms ease, visibility 300ms ease;
+  animation: startup-loader-failsafe 0s linear 8s forwards;
+}
+
+@media (display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen), (display-mode: window-controls-overlay) {
+  .startup-loader {
+    display: flex;
+  }
+}
+
+.startup-loader[data-ready="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  animation: none;
+}
+
+.startup-loader-stage {
+  position: relative;
+  display: flex;
+  width: 176px;
+  height: 176px;
+  align-items: center;
+  justify-content: center;
+  perspective: 900px;
+}
+
+.startup-loader-glow {
+  position: absolute;
+  width: 230px;
+  height: 230px;
+  border-radius: 9999px;
+  background: rgba(245, 180, 0, 0.1);
+  pointer-events: none;
+}
+
+.startup-loader-coin {
+  position: relative;
+  width: 156px;
+  height: 156px;
+  transform-style: preserve-3d;
+  animation: startup-coin-spin 2.4s linear infinite;
+  will-change: transform;
+}
+
+.startup-loader-coin img {
+  display: block;
+  width: 156px;
+  height: 156px;
+}
+
+.startup-loader-title {
+  margin-top: 0.5rem;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1.8px;
+  text-align: center;
+}
+
+.startup-loader-status {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  letter-spacing: 0.4px;
+}
+
+@keyframes startup-coin-spin {
+  from {
+    transform: rotateX(8deg) rotateY(0deg);
+  }
+  to {
+    transform: rotateX(8deg) rotateY(360deg);
+  }
+}
+
+@keyframes startup-loader-failsafe {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .startup-loader {
+    transition: none;
+  }
+
+  .startup-loader-coin {
+    animation: none;
+    transform: rotateX(8deg) rotateY(20deg);
+  }
+}
+
 .skip-link:focus {
   top: 1rem;
 }

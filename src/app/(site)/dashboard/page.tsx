@@ -135,13 +135,12 @@ export default async function DashboardPage() {
           <section className="rounded-2xl border border-border bg-surface/70 p-5">
             <h2 className="text-lg font-semibold text-text">Progress</h2>
             {data.progress.length === 0 ? (
-              <p className="mt-2 text-sm text-text-secondary">No lesson progress yet.</p>
+              <p className="mt-2 text-sm text-text-secondary">No completed lessons yet.</p>
             ) : (
               <ul className="mt-3 space-y-2 text-sm text-text-secondary">
                 {data.progress.map((entry) => (
                   <li key={`${entry.courseSlug}-${entry.lessonSlug}`}>
-                    {entry.courseSlug} / {entry.lessonSlug}
-                    {entry.completedAt ? ` — completed ${shortDate(entry.completedAt)}` : ""}
+                    {entry.courseSlug} / {entry.lessonSlug} — completed
                   </li>
                 ))}
               </ul>
@@ -153,8 +152,10 @@ export default async function DashboardPage() {
             ) : (
               <ul className="mt-2 space-y-1 text-sm text-text-secondary">
                 {data.bookmarks.map((bookmark) => (
-                  <li key={`${bookmark.courseSlug}-${bookmark.lessonSlug}`}>
-                    {bookmark.courseSlug} / {bookmark.lessonSlug}
+                  <li key={bookmark.key}>
+                    {bookmark.courseSlug
+                      ? `${bookmark.courseSlug} / ${bookmark.lessonSlug}`
+                      : bookmark.lessonSlug}
                   </li>
                 ))}
               </ul>
@@ -166,8 +167,13 @@ export default async function DashboardPage() {
             ) : (
               <ul className="mt-2 space-y-1 text-sm text-text-secondary">
                 {data.attempts.map((attempt, index) => (
-                  <li key={`${attempt.courseSlug}-${attempt.lessonSlug}-${attempt.createdAt}-${index}`}>
-                    {attempt.courseSlug} / {attempt.lessonSlug} — score {attempt.score}/{attempt.total}
+                  <li key={`${attempt.courseSlug}-${attempt.lessonSlug}-${attempt.createdAt ?? index}-${index}`}>
+                    {attempt.courseSlug
+                      ? `${attempt.courseSlug} / ${attempt.lessonSlug}`
+                      : attempt.lessonSlug}{" "}
+                    — score {attempt.score}
+                    {attempt.total !== null ? `/${attempt.total}` : ""}
+                    {attempt.createdAt ? ` on ${shortDate(attempt.createdAt)}` : ""}
                   </li>
                 ))}
               </ul>

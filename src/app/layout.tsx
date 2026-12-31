@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   ],
   creator: "NZVEDAZ",
   publisher: "NZVEDAZ",
-  applicationName: "NZVEDAZ Crypto Hub",
+  applicationName: "NZVEDAZ Crypto Hub & Academy",
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,

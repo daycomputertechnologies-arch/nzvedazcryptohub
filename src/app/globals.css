@@ -85,6 +85,16 @@
   font-weight: 500;
 }
 
+@media (max-width: 768px) {
+  body:has([data-install-banner]) .chat-widget-root {
+    bottom: 12rem;
+  }
+
+  body:has([data-install-banner]) .chat-widget-panel {
+    max-height: min(560px, calc(100dvh - 14rem));
+  }
+}
+
 .skip-link:focus {
   top: 1rem;
 }

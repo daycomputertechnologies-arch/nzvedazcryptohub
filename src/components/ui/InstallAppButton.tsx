@@ -39,8 +39,10 @@ export function InstallAppButton({ className, compact = false }: Props) {
     if (isStandalone()) return;
 
     if (isIosSafari()) {
-      setHidden(false);
-      setIosHint(true);
+      queueMicrotask(() => {
+        setHidden(false);
+        setIosHint(true);
+      });
       return;
     }
 

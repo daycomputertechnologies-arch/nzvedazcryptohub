@@ -1,15 +1,16 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { getLesson } from "@/content/learn";
 
 export type DashboardData = {
   announcements: Array<{ id: string; title: string; body: string; publishedAt: string | null }>;
-  progress: Array<{ courseSlug: string; lessonSlug: string; completedAt: string | null }>;
-  bookmarks: Array<{ courseSlug: string; lessonSlug: string; createdAt: string }>;
+  progress: Array<{ courseSlug: string; lessonSlug: string }>;
+  bookmarks: Array<{ courseSlug: string; lessonSlug: string; key: string }>;
   attempts: Array<{
     courseSlug: string;
     lessonSlug: string;
     score: number;
-    total: number;
-    createdAt: string;
+    total: number | null;
+    createdAt: string | null;
   }>;
 };
 
@@ -31,6 +32,19 @@ function count(value: unknown): number {
   return typeof value === "number" && Number.isFinite(value) ? value : 0;
 }
 
+export function parseLessonKey(key: string): { courseSlug: string; lessonSlug: string } {
+  const separator = key.indexOf("/");
+  if (separator === -1) return { courseSlug: "", lessonSlug: key };
+  return {
+    courseSlug: key.slice(0, separator),
+    lessonSlug: key.slice(separator + 1),
+  };
+}
+
+export function lessonKey(courseSlug: string, lessonSlug: string): string {
+  return `${courseSlug}/${lessonSlug}`;
+}
+
 export async function loadDashboardData(
   client: SupabaseClient,
   userId: string,
@@ -48,26 +62,24 @@ export async function loadDashboardData(
       .limit(10),
     client
       .from("course_progress")
-      .select("course_slug, lesson_slug, completed_at")
+      .select("course_id, lesson_id, completed")
       .eq("user_id", userId)
-      .order("completed_at", { ascending: false })
-      .order("course_slug", { ascending: true })
-      .order("lesson_slug", { ascending: true })
-      .limit(20),
+      .eq("completed", true)
+      .order("course_id", { ascending: true })
+      .order("lesson_id", { ascending: true })
+      .limit(50),
     client
       .from("bookmarks")
-      .select("course_slug, lesson_slug, created_at")
+      .select("slug")
       .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .order("course_slug", { ascending: true })
-      .order("lesson_slug", { ascending: true })
+      .order("slug", { ascending: true })
       .limit(20),
     client
       .from("quiz_attempts")
-      .select("course_slug, lesson_slug, score, total, created_at")
+      .select("quiz_id, score, completed_at")
       .eq("user_id", userId)
-      .order("created_at", { ascending: false })
-      .order("id", { ascending: false })
+      .order("completed_at", { ascending: false, nullsFirst: false })
+      .order("quiz_id", { ascending: true })
       .limit(10),
   ]);
 
@@ -85,21 +97,31 @@ export async function loadDashboardData(
       publishedAt: nullableText(row.published_at),
     })),
     progress: rowsOf(progress.data).map((row) => ({
-      courseSlug: text(row.course_slug),
-      lessonSlug: text(row.lesson_slug),
-      completedAt: nullableText(row.completed_at),
+      courseSlug: text(row.course_id),
+      lessonSlug: text(row.lesson_id),
     })),
-    bookmarks: rowsOf(bookmarks.data).map((row) => ({
-      courseSlug: text(row.course_slug),
-      lessonSlug: text(row.lesson_slug),
-      createdAt: text(row.created_at),
-    })),
-    attempts: rowsOf(attempts.data).map((row) => ({
-      courseSlug: text(row.course_slug),
-      lessonSlug: text(row.lesson_slug),
-      score: count(row.score),
-      total: count(row.total),
-      createdAt: text(row.created_at),
-    })),
+    bookmarks: rowsOf(bookmarks.data).map((row) => {
+      const key = text(row.slug);
+      const parsed = parseLessonKey(key);
+      return {
+        key,
+        courseSlug: parsed.courseSlug,
+        lessonSlug: parsed.lessonSlug,
+      };
+    }),
+    attempts: rowsOf(attempts.data).map((row) => {
+      const quizId = text(row.quiz_id);
+      const parsed = parseLessonKey(quizId);
+      const lesson = parsed.courseSlug
+        ? getLesson(parsed.courseSlug, parsed.lessonSlug)
+        : undefined;
+      return {
+        courseSlug: parsed.courseSlug,
+        lessonSlug: parsed.lessonSlug,
+        score: count(row.score),
+        total: lesson?.quiz && lesson.quiz.length > 0 ? lesson.quiz.length : null,
+        createdAt: nullableText(row.completed_at),
+      };
+    }),
   };
 }

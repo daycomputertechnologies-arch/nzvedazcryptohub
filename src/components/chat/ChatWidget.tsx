@@ -138,12 +138,12 @@ export function ChatWidget() {
   }
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3">
+    <div className="chat-widget-root fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3">
       {isOpen && (
         <section
           role="dialog"
           aria-label="NZVEDAZ chat assistant"
-          className="flex max-h-[min(560px,calc(100vh-6rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-border bg-bg-elevated shadow-2xl"
+          className="chat-widget-panel flex max-h-[min(560px,calc(100vh-6rem))] w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-2xl border border-border bg-bg-elevated shadow-2xl"
         >
           <header className="flex items-start justify-between gap-3 border-b border-border px-4 py-3">
             <div>

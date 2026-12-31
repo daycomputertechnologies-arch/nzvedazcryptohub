@@ -39,8 +39,10 @@ export function InstallAppBanner() {
     if (isStandalone() || !isMobile()) return;
 
     if (isIosSafari()) {
-      setIosHint(true);
-      setShow(true);
+      queueMicrotask(() => {
+        setIosHint(true);
+        setShow(true);
+      });
       return;
     }
 
@@ -98,6 +100,7 @@ export function InstallAppBanner() {
     <div
       role="dialog"
       aria-label="Install NZVEDAZ app"
+      data-install-banner=""
       className="fixed inset-x-3 bottom-3 z-[70] mx-auto max-w-md rounded-2xl border border-brand-gold/40 bg-[#111827] p-4 shadow-2xl"
     >
       <div className="flex items-start gap-3">

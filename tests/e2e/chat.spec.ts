@@ -18,7 +18,7 @@ test.describe("chat assistant", () => {
     await openChat(page);
     await expect(page.getByRole("button", { name: "What is blockchain?" })).toBeVisible();
     await page.getByRole("button", { name: "Close chat assistant" }).click();
-    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.getByRole("dialog", { name: "NZVEDAZ chat assistant" })).toBeHidden();
   });
 
   test("fits a mobile viewport", async ({ page }) => {

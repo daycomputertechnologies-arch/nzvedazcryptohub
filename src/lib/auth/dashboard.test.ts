@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { loadDashboardData } from "./dashboard";
+import { loadDashboardData, parseLessonKey } from "./dashboard";
 
 type Table = "announcements" | "course_progress" | "bookmarks" | "quiz_attempts";
 type QueryResult = { data: unknown; error: { message: string } | null };
@@ -68,45 +68,41 @@ describe("loadDashboardData", () => {
     expect(callsFor("announcements", calls, "limit")).toEqual([[10]]);
   });
 
-  it("scopes progress, bookmarks and attempts to the authenticated user with deterministic ordering", async () => {
+  it("queries the actual Supabase columns for progress, bookmarks and attempts", async () => {
     const { client, tables } = setup();
     await loadDashboardData(client, "user-42");
 
     expect(callsFor("course_progress", tables.course_progress.calls, "select")).toEqual([
-      ["course_slug, lesson_slug, completed_at"],
+      ["course_id, lesson_id, completed"],
     ]);
     expect(callsFor("course_progress", tables.course_progress.calls, "eq")).toEqual([
       ["user_id", "user-42"],
+      ["completed", true],
     ]);
     expect(callsFor("course_progress", tables.course_progress.calls, "order")).toEqual([
-      ["completed_at", { ascending: false }],
-      ["course_slug", { ascending: true }],
-      ["lesson_slug", { ascending: true }],
+      ["course_id", { ascending: true }],
+      ["lesson_id", { ascending: true }],
     ]);
 
-    expect(callsFor("bookmarks", tables.bookmarks.calls, "select")).toEqual([
-      ["course_slug, lesson_slug, created_at"],
-    ]);
+    expect(callsFor("bookmarks", tables.bookmarks.calls, "select")).toEqual([["slug"]]);
     expect(callsFor("bookmarks", tables.bookmarks.calls, "eq")).toEqual([["user_id", "user-42"]]);
     expect(callsFor("bookmarks", tables.bookmarks.calls, "order")).toEqual([
-      ["created_at", { ascending: false }],
-      ["course_slug", { ascending: true }],
-      ["lesson_slug", { ascending: true }],
+      ["slug", { ascending: true }],
     ]);
 
     expect(callsFor("quiz_attempts", tables.quiz_attempts.calls, "select")).toEqual([
-      ["course_slug, lesson_slug, score, total, created_at"],
+      ["quiz_id, score, completed_at"],
     ]);
     expect(callsFor("quiz_attempts", tables.quiz_attempts.calls, "eq")).toEqual([
       ["user_id", "user-42"],
     ]);
     expect(callsFor("quiz_attempts", tables.quiz_attempts.calls, "order")).toEqual([
-      ["created_at", { ascending: false }],
-      ["id", { ascending: false }],
+      ["completed_at", { ascending: false, nullsFirst: false }],
+      ["quiz_id", { ascending: true }],
     ]);
   });
 
-  it("maps the expected fields into the dashboard model", async () => {
+  it("maps the stored rows into the dashboard model", async () => {
     const { client } = setup({
       announcements: {
         data: [
@@ -122,31 +118,23 @@ describe("loadDashboardData", () => {
       course_progress: {
         data: [
           {
-            course_slug: "bitcoin-fundamentals",
-            lesson_slug: "what-is-bitcoin",
-            completed_at: "2026-12-02T10:00:00.000Z",
+            course_id: "bitcoin-fundamentals",
+            lesson_id: "what-is-bitcoin",
+            completed: true,
           },
         ],
         error: null,
       },
       bookmarks: {
-        data: [
-          {
-            course_slug: "bitcoin-fundamentals",
-            lesson_slug: "wallets",
-            created_at: "2026-12-03T10:00:00.000Z",
-          },
-        ],
+        data: [{ slug: "bitcoin-fundamentals/wallets" }],
         error: null,
       },
       quiz_attempts: {
         data: [
           {
-            course_slug: "bitcoin-fundamentals",
-            lesson_slug: "what-is-bitcoin",
+            quiz_id: "bitcoin-fundamentals/what-is-bitcoin",
             score: 3,
-            total: 5,
-            created_at: "2026-12-04T10:00:00.000Z",
+            completed_at: "2026-12-04T10:00:00.000Z",
           },
         ],
         error: null,
@@ -166,14 +154,13 @@ describe("loadDashboardData", () => {
         {
           courseSlug: "bitcoin-fundamentals",
           lessonSlug: "what-is-bitcoin",
-          completedAt: "2026-12-02T10:00:00.000Z",
         },
       ],
       bookmarks: [
         {
+          key: "bitcoin-fundamentals/wallets",
           courseSlug: "bitcoin-fundamentals",
           lessonSlug: "wallets",
-          createdAt: "2026-12-03T10:00:00.000Z",
         },
       ],
       attempts: [
@@ -181,10 +168,33 @@ describe("loadDashboardData", () => {
           courseSlug: "bitcoin-fundamentals",
           lessonSlug: "what-is-bitcoin",
           score: 3,
-          total: 5,
+          total: 1,
           createdAt: "2026-12-04T10:00:00.000Z",
         },
       ],
+    });
+  });
+
+  it("derives quiz totals from local lesson content when a matching quiz exists", async () => {
+    const { client } = setup({
+      quiz_attempts: {
+        data: [
+          {
+            quiz_id: "bitcoin-fundamentals/what-is-bitcoin",
+            score: 2,
+            completed_at: "2026-12-04T10:00:00.000Z",
+          },
+        ],
+        error: null,
+      },
+    });
+
+    const data = await loadDashboardData(client, "user-1");
+    expect(data.attempts[0]).toMatchObject({
+      courseSlug: "bitcoin-fundamentals",
+      lessonSlug: "what-is-bitcoin",
+      score: 2,
+      total: 1,
     });
   });
 
@@ -208,5 +218,15 @@ describe("loadDashboardData", () => {
       bookmarks: { data: null, error: { message: "bookmarks unavailable" } },
     });
     await expect(loadDashboardData(client, "user-1")).rejects.toThrow("bookmarks unavailable");
+  });
+});
+
+describe("parseLessonKey", () => {
+  it("splits course and lesson keys and handles bare slugs", () => {
+    expect(parseLessonKey("course/lesson")).toEqual({
+      courseSlug: "course",
+      lessonSlug: "lesson",
+    });
+    expect(parseLessonKey("bare-slug")).toEqual({ courseSlug: "", lessonSlug: "bare-slug" });
   });
 });

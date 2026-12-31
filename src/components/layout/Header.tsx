@@ -109,7 +109,6 @@ export function Header({ accounts = [], activeGroup = null, logoutAction }: Head
         </nav>
 
         <div className="hidden items-center gap-2 lg:flex">
-          <InstallAppButton className="mr-1" />
           {signedIn ? (
             <>
               <ButtonLink href="/dashboard" variant="ghost" size="sm">

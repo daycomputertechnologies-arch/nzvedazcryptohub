@@ -9,6 +9,14 @@ import { loadAccountSessions, selectActiveAccount } from "@/lib/auth/session";
 
 export type SaveResult = { ok: boolean; message: string };
 
+function bookmarkSlug(courseSlug: string, lessonSlug: string): string {
+  return `${courseSlug}/${lessonSlug}`;
+}
+
+function quizKey(courseSlug: string, lessonSlug: string): string {
+  return `${courseSlug}/${lessonSlug}`;
+}
+
 async function getActiveClientForLesson(courseSlug: string, lessonSlug: string) {
   const lesson = getLesson(courseSlug, lessonSlug);
   if (!lesson) return null;
@@ -35,11 +43,11 @@ export async function markLessonCompleteAction(courseId: string, lessonId: strin
     const { error } = await ctx.client.from("course_progress").upsert(
       {
         user_id: ctx.active.userId,
-        course_slug: courseId,
-        lesson_slug: lessonId,
-        completed_at: new Date().toISOString(),
+        course_id: courseId,
+        lesson_id: lessonId,
+        completed: true,
       },
-      { onConflict: "user_id,course_slug,lesson_slug" },
+      { onConflict: "user_id,course_id,lesson_id" },
     );
     if (error) return { ok: false, message: "Could not save progress. Try again." };
   } catch {
@@ -59,12 +67,12 @@ export async function toggleBookmarkAction(
     return { ok: false, message: "Sign in with an account that can access this lesson to save bookmarks." };
   }
   try {
+    const slug = bookmarkSlug(courseSlug, lessonSlug);
     const existing = await ctx.client
       .from("bookmarks")
-      .select("course_slug, lesson_slug")
+      .select("id")
       .eq("user_id", ctx.active.userId)
-      .eq("course_slug", courseSlug)
-      .eq("lesson_slug", lessonSlug)
+      .eq("slug", slug)
       .maybeSingle();
     if (existing.error) return { ok: false, message: "Could not update bookmark. Try again." };
     if (existing.data) {
@@ -72,8 +80,7 @@ export async function toggleBookmarkAction(
         .from("bookmarks")
         .delete()
         .eq("user_id", ctx.active.userId)
-        .eq("course_slug", courseSlug)
-        .eq("lesson_slug", lessonSlug);
+        .eq("slug", slug);
       if (error) return { ok: false, message: "Could not remove bookmark. Try again." };
       revalidatePath("/dashboard");
       revalidatePath(`/learn/${courseSlug}/${lessonSlug}`);
@@ -81,8 +88,7 @@ export async function toggleBookmarkAction(
     }
     const { error } = await ctx.client.from("bookmarks").insert({
       user_id: ctx.active.userId,
-      course_slug: courseSlug,
-      lesson_slug: lessonSlug,
+      slug,
     });
     if (error) return { ok: false, message: "Could not save bookmark. Try again." };
   } catch {
@@ -113,13 +119,15 @@ export async function saveQuizAttemptAction(
     return { ok: false, message: "Sign in with an account that can access this lesson to save quiz results." };
   }
   try {
-    const { error } = await ctx.client.from("quiz_attempts").insert({
-      user_id: ctx.active.userId,
-      course_slug: courseSlug,
-      lesson_slug: lessonSlug,
-      score,
-      total,
-    });
+    const { error } = await ctx.client.from("quiz_attempts").upsert(
+      {
+        user_id: ctx.active.userId,
+        quiz_id: quizKey(courseSlug, lessonSlug),
+        score,
+        completed_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id,quiz_id" },
+    );
     if (error) return { ok: false, message: "Could not save quiz result. Try again." };
   } catch {
     return { ok: false, message: "Could not save quiz result. Try again." };

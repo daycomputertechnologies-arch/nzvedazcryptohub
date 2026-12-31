@@ -89,7 +89,7 @@ export function CoursesShop() {
 
       <div className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {products.map((product) => (
-          <article key={product.slug} className="rounded-2xl border border-border bg-surface/70 p-5">
+          <article key={product.slug} className="rounded-2xl border border-border bg-surface/70 p-5 transition hover:border-brand-blue/50 hover:bg-surface motion-safe:hover:-translate-y-0.5">
             <p className="text-xs font-medium uppercase tracking-[0.14em] text-text-muted">Course</p>
             <h3 className="mt-3 text-lg font-semibold text-text">{product.name}</h3>
             <p className="mt-2 text-sm text-text-secondary">{product.description}</p>

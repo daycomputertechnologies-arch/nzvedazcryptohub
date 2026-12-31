@@ -16,7 +16,7 @@ export function FoundationCommunitySection() {
 
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         {communityInitiatives.map((block) => (
-          <article key={block.slug} className="flex flex-col rounded-2xl border border-border bg-surface/70 p-6">
+          <article key={block.slug} className="flex flex-col rounded-2xl border border-border bg-surface/70 p-6 transition hover:border-brand-blue/50 hover:bg-surface motion-safe:hover:-translate-y-0.5">
             <BrandLogo
               src={block.logo}
               name={block.name}

@@ -55,7 +55,7 @@ export default async function CoursePage({ params }: PageProps) {
           <li key={lesson.slug}>
             <Link
               href={`/learn/${course.slug}/${lesson.slug}`}
-              className="flex min-h-11 flex-col gap-2 rounded-2xl border border-border bg-surface/70 p-5 transition hover:border-brand-blue/40 hover:bg-surface-2/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:flex-row sm:items-center sm:justify-between"
+              className="flex min-h-11 flex-col gap-2 rounded-2xl border border-border bg-surface/70 p-5 transition hover:border-brand-blue/50 hover:bg-surface motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:flex-row sm:items-center sm:justify-between"
             >
               <span className="flex items-start gap-4">
                 <span

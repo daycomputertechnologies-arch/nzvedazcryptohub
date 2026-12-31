@@ -4,7 +4,7 @@ import type { CourseSummary } from "@/content/learn/types";
 
 export function CourseCard({ course }: { course: CourseSummary }) {
   return (
-    <article className="flex flex-col rounded-2xl border border-border bg-surface/70 p-6">
+    <article className="flex flex-col rounded-2xl border border-border bg-surface/70 p-6 transition hover:border-brand-blue/50 hover:bg-surface motion-safe:hover:-translate-y-0.5">
       <p className="text-xs font-medium uppercase tracking-[0.18em] text-text-muted">
         {course.level}
       </p>

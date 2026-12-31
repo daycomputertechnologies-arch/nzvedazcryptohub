@@ -70,7 +70,7 @@ export default function AboutPage() {
         </h2>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {ecosystemProducts.map((product) => (
-            <article key={product.slug} className="rounded-2xl border border-border bg-surface/70 p-6">
+            <article key={product.slug} className="rounded-2xl border border-border bg-surface/70 p-6 transition hover:border-brand-blue/50 hover:bg-surface motion-safe:hover:-translate-y-0.5">
               <BrandLogo
                 src={product.logo}
                 name={product.name}
@@ -91,7 +91,7 @@ export default function AboutPage() {
         </h2>
         <div className="mt-4 grid gap-4 md:grid-cols-3">
           {communityInitiatives.map((initiative) => (
-            <article key={initiative.slug} className="rounded-2xl border border-border bg-surface/70 p-6">
+            <article key={initiative.slug} className="rounded-2xl border border-border bg-surface/70 p-6 transition hover:border-brand-blue/50 hover:bg-surface motion-safe:hover:-translate-y-0.5">
               <BrandLogo
                 src={initiative.logo}
                 name={initiative.name}

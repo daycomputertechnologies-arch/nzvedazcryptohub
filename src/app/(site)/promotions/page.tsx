@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 function PromotionCard({ p }: { p: Awaited<ReturnType<typeof listPublishedPromotions>>[number] }) {
   return (
-    <article className="rounded-2xl border border-border bg-surface/70 p-5">
+    <article className="rounded-2xl border border-border bg-surface/70 p-5 transition hover:border-brand-blue/50 hover:bg-surface motion-safe:hover:-translate-y-0.5">
       <div className="flex flex-wrap items-center gap-2 text-xs text-text-muted">
         <span className="rounded-full border border-border px-2 py-1 uppercase tracking-[0.14em]">{p.audience}</span>
         {p.eventDate ? <span>Event: {new Date(p.eventDate).toISOString().slice(0, 10)}</span> : null}

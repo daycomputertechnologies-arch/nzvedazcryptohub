@@ -15,7 +15,7 @@ export function NewsCard({ item, featured = false }: { item: NewsItem; featured?
   return (
     <article
       className={cn(
-        "flex flex-col gap-4 rounded-2xl border border-border bg-surface/70 p-6",
+        "flex flex-col gap-4 rounded-2xl border border-border bg-surface/70 p-6 transition hover:border-brand-blue/50 hover:bg-surface motion-safe:hover:-translate-y-0.5",
         featured && "md:flex-row md:items-start md:gap-8 md:p-8",
       )}
     >

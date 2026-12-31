@@ -16,7 +16,7 @@ export const metadata: Metadata = {
 
 function EcosystemCard({ profile }: { profile: EcosystemSummary }) {
   return (
-    <article className="rounded-2xl border border-border bg-surface/70 p-6 transition hover:border-brand-blue/40">
+    <article className="rounded-2xl border border-border bg-surface/70 p-6 transition hover:border-brand-blue/50 hover:bg-surface motion-safe:hover:-translate-y-0.5">
       <div className="flex items-start justify-between gap-3">
         <BrandLogo
           src={profile.logo}

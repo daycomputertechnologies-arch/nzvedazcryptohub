@@ -71,7 +71,7 @@ export default async function IntelligencePage() {
           {experiences.map(({ icon: Icon, title, description, href, cta }) => (
             <article
               key={href}
-              className="flex flex-col rounded-2xl border border-border bg-surface/70 p-6"
+              className="flex flex-col rounded-2xl border border-border bg-surface/70 p-6 transition hover:border-brand-blue/50 hover:bg-surface motion-safe:hover:-translate-y-0.5"
             >
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-gradient text-white">
                 <Icon aria-hidden="true" className="h-5 w-5" />

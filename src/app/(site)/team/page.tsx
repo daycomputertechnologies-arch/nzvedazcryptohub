@@ -25,7 +25,7 @@ function PhotoPlaceholder() {
 
 function TeamCard({ member, showPhone = false }: { member: TeamMember; showPhone?: boolean }) {
   return (
-    <article className="rounded-2xl border border-border bg-surface/70 p-5">
+    <article className="rounded-2xl border border-border bg-surface/70 p-5 transition hover:border-brand-blue/50 hover:bg-surface motion-safe:hover:-translate-y-0.5">
       {member.photo ? (
         <img
           src={member.photo}

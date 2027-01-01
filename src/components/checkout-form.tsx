@@ -6,6 +6,8 @@ import { Check, Copy } from "lucide-react";
 import { getProduct } from "@/content/products";
 import { submitOrderAction, type CheckoutState, type PaymentMethod } from "@/lib/orders/actions";
 import { getCryptoWallets } from "@/lib/orders/wallets";
+import { isCryptoPaymentMethod } from "@/lib/orders/payment";
+import { CryptoPaymentDisplay } from "@/components/checkout/CryptoPaymentDisplay";
 
 type CartLine = { slug: string; quantity: number };
 
@@ -100,10 +102,8 @@ export default function CheckoutForm() {
 
   const totalZar = usdZarRate !== null ? Number((subtotal * usdZarRate).toFixed(2)) : null;
 
-  const isCrypto =
-    paymentMethod === "crypto_usdt" ||
-    paymentMethod === "crypto_usdt_bnb" ||
-    paymentMethod === "crypto_bnb";
+  const isCrypto = isCryptoPaymentMethod(paymentMethod);
+  const cryptoPaymentMethod = isCrypto ? paymentMethod : null;
   const wallets = getCryptoWallets();
   const selectedWallet =
     paymentMethod === "crypto_usdt"
@@ -175,131 +175,117 @@ export default function CheckoutForm() {
           {/* Payment method selection */}
           <div className="rounded-2xl border border-border bg-surface/70 p-6 mb-8">
             <h3 className="text-lg font-semibold text-text mb-4">Payment method</h3>
-            <div className="space-y-4">
-              <label className="flex items-center gap-2">
-                <input
-                  type="radio"
-                  checked={paymentMethod === "bank_transfer"}
-                  onChange={() => setPaymentMethod("bank_transfer")}
-                  className="rounded border border-border bg-bg w-4 h-4"
-                />
-                <span>Bank Transfer (USD/ZAR)</span>
-              </label>
-              <p className="text-sm text-text-secondary">
-                Pay directly into our Standard Bank account using EFT or direct deposit. Proof of payment is required.
-              </p>
-              <label className={`flex items-center gap-2 ${wallets.usdt ? "" : "text-text-muted"}`}>
-                <input
-                  type="radio"
-                  checked={paymentMethod === "crypto_usdt"}
-                  onChange={() => setPaymentMethod("crypto_usdt")}
-                  disabled={!wallets.usdt}
-                  className="rounded border border-border bg-bg w-4 h-4"
-                />
-                <span>Crypto (USDT -Solana){wallets.usdt ? "" : " — unavailable"}</span>
-              </label>
-              <label className={`flex items-center gap-2 ${wallets.bnb ? "" : "text-text-muted"}`}>
-                <input
-                  type="radio"
-                  checked={paymentMethod === "crypto_usdt_bnb"}
-                  onChange={() => setPaymentMethod("crypto_usdt_bnb")}
-                  disabled={!wallets.bnb}
-                  className="rounded border border-border bg-bg w-4 h-4"
-                />
-                <span>Crypto (USDT - BNB BEP-20){wallets.bnb ? "" : " — unavailable"}</span>
-              </label>
-              <label className={`flex items-center gap-2 ${wallets.bnb ? "" : "text-text-muted"}`}>
-                <input
-                  type="radio"
-                  checked={paymentMethod === "crypto_bnb"}
-                  onChange={() => setPaymentMethod("crypto_bnb")}
-                  disabled={!wallets.bnb}
-                  className="rounded border border-border bg-bg w-4 h-4"
-                />
-                <span>Crypto (BNB · BNB Chain BEP-20){wallets.bnb ? "" : " — unavailable"}</span>
-              </label>
-              {(!wallets.usdt || !wallets.bnb) && (
-                <p className="text-xs text-text-muted">
-                  Crypto options marked unavailable cannot be selected until their receiving wallet is configured.
+            <div className="space-y-6">
+              {/* Bank transfer + banking details */}
+              <div className="space-y-3">
+                <label className="flex items-center gap-2">
+                  <input
+                    type="radio"
+                    checked={paymentMethod === "bank_transfer"}
+                    onChange={() => setPaymentMethod("bank_transfer")}
+                    className="rounded border border-border bg-bg w-4 h-4"
+                  />
+                  <span>Bank Transfer (USD/ZAR)</span>
+                </label>
+                <p className="text-sm text-text-secondary">
+                  Pay directly into our Standard Bank account using EFT or direct deposit. Proof of payment is required.
                 </p>
-              )}
 
-              {selectedWallet && (
-                <div className="mt-2 rounded-xl border border-border bg-bg p-4">
-                  <p className="text-xs font-medium uppercase tracking-[0.14em] text-brand-teal">
-                    Crypto payment
-                  </p>
-                  <p className="mt-2 text-sm text-text">
-                    Send{" "}
-                    <strong>
-                      {paymentMethod === "crypto_usdt" || paymentMethod === "crypto_usdt_bnb"
-                        ? `${subtotal.toFixed(2)} USDT`
-                        : `the USD equivalent of $${subtotal.toFixed(2)} in BNB`}
-                    </strong>{" "}
-                    on {paymentMethod === "crypto_usdt" ? "Solana" : "BNB Smart Chain (BEP-20)"} to:
-                  </p>
-                  <div className="relative mt-3 rounded-lg border border-border bg-surface-2 p-3 pr-12">
-                    <p className="break-all font-mono text-xs text-text">{selectedWallet}</p>
-                    <button
-                      type="button"
-                      onClick={() => copyToClipboard("Crypto wallet address", selectedWallet)}
-                      aria-label="Copy crypto wallet address"
-                      className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md border border-border bg-bg p-1.5 text-text-muted transition-colors hover:text-brand-blue"
-                    >
-                      {copiedField === "Crypto wallet address" ? (
-                        <Check className="h-4 w-4 text-emerald-300" aria-hidden="true" />
-                      ) : (
-                        <Copy className="h-4 w-4" aria-hidden="true" />
-                      )}
-                    </button>
-                  </div>
-                  <p className="mt-2 text-xs text-text-muted">
-                    Send only the selected asset on the stated network. After the transfer confirms, continue
-                    below and enter your transaction hash.
-                  </p>
-                </div>
-              )}
-              <p className="text-sm text-text-secondary">
-                Select your payment method. After paying, enter your details and upload proof.
-              </p>
-            </div>
-
-            {/* Banking details — bank transfer only */}
-            {paymentMethod === "bank_transfer" && (
-              <div className="mt-4 rounded-xl border border-border bg-surface-2 p-4">
-                <p className="text-xs font-medium uppercase tracking-[0.14em] text-brand-teal mb-4">
-                  Banking Details
-                </p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {BANKING_DETAILS.map((field) => (
-                    <div
-                      key={field.label}
-                      className="relative rounded-lg bg-bg p-3 pr-12 border border-border"
-                    >
-                      <p className="text-xs font-medium text-text-secondary">{field.label}</p>
-                      <p className="mt-1 text-sm font-medium text-text break-words">{field.value}</p>
-                      <button
-                        type="button"
-                        onClick={() => copyToClipboard(field.label, field.value)}
-                        aria-label={`Copy ${field.label}`}
-                        className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md border border-border bg-surface-2 p-1.5 text-text-muted transition-colors hover:text-brand-blue"
-                      >
-                        {copiedField === field.label ? (
-                          <Check className="h-4 w-4 text-emerald-300" aria-hidden="true" />
-                        ) : (
-                          <Copy className="h-4 w-4" aria-hidden="true" />
-                        )}
-                      </button>
+                {paymentMethod === "bank_transfer" && (
+                  <div className="rounded-xl border border-border bg-surface-2 p-4">
+                    <p className="text-xs font-medium uppercase tracking-[0.14em] text-brand-teal mb-4">
+                      Banking Details
+                    </p>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      {BANKING_DETAILS.map((field) => (
+                        <div
+                          key={field.label}
+                          className="relative rounded-lg bg-bg p-3 pr-12 border border-border"
+                        >
+                          <p className="text-xs font-medium text-text-secondary">{field.label}</p>
+                          <p className="mt-1 text-sm font-medium text-text break-words">{field.value}</p>
+                          <button
+                            type="button"
+                            onClick={() => copyToClipboard(field.label, field.value)}
+                            aria-label={`Copy ${field.label}`}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md border border-border bg-surface-2 p-1.5 text-text-muted transition-colors hover:text-brand-blue"
+                          >
+                            {copiedField === field.label ? (
+                              <Check className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                            ) : (
+                              <Copy className="h-4 w-4" aria-hidden="true" />
+                            )}
+                          </button>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                </div>
-                {copiedField && (
-                  <p className="mt-3 text-xs font-medium text-emerald-300" role="status">
-                    {copiedField} copied ✓
-                  </p>
+                    {copiedField && (
+                      <p className="mt-3 text-xs font-medium text-emerald-300" role="status">
+                        {copiedField} copied ✓
+                      </p>
+                    )}
+                  </div>
                 )}
               </div>
-            )}
+
+              {/* Crypto options below banking details */}
+              <div className="space-y-3 border-t border-border pt-5">
+                <p className="text-xs font-medium uppercase tracking-[0.14em] text-brand-teal">
+                  Crypto payments
+                </p>
+                <label className={`flex items-center gap-2 ${wallets.usdt ? "" : "text-text-muted"}`}>
+                  <input
+                    type="radio"
+                    checked={paymentMethod === "crypto_usdt"}
+                    onChange={() => setPaymentMethod("crypto_usdt")}
+                    disabled={!wallets.usdt}
+                    className="rounded border border-border bg-bg w-4 h-4"
+                  />
+                  <span>Crypto (USDT -Solana){wallets.usdt ? "" : " — unavailable"}</span>
+                </label>
+                <label className={`flex items-center gap-2 ${wallets.bnb ? "" : "text-text-muted"}`}>
+                  <input
+                    type="radio"
+                    checked={paymentMethod === "crypto_usdt_bnb"}
+                    onChange={() => setPaymentMethod("crypto_usdt_bnb")}
+                    disabled={!wallets.bnb}
+                    className="rounded border border-border bg-bg w-4 h-4"
+                  />
+                  <span>Crypto (USDT - BNB BEP-20){wallets.bnb ? "" : " — unavailable"}</span>
+                </label>
+                <label className={`flex items-center gap-2 ${wallets.bnb ? "" : "text-text-muted"}`}>
+                  <input
+                    type="radio"
+                    checked={paymentMethod === "crypto_bnb"}
+                    onChange={() => setPaymentMethod("crypto_bnb")}
+                    disabled={!wallets.bnb}
+                    className="rounded border border-border bg-bg w-4 h-4"
+                  />
+                  <span>Crypto (BNB · BNB Chain BEP-20){wallets.bnb ? "" : " — unavailable"}</span>
+                </label>
+                {(!wallets.usdt || !wallets.bnb) && (
+                  <p className="text-xs text-text-muted">
+                    Crypto options marked unavailable cannot be selected until their receiving wallet is configured.
+                  </p>
+                )}
+
+                {selectedWallet && cryptoPaymentMethod && (
+                  <CryptoPaymentDisplay
+                    address={selectedWallet}
+                    paymentMethod={cryptoPaymentMethod}
+                    amountUsd={subtotal}
+                    walletConnectProjectId={process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID}
+                    onTransactionHash={(hash) => {
+                      setTxHash(hash);
+                      setShowDetails(true);
+                    }}
+                  />
+                )}
+                <p className="text-sm text-text-secondary">
+                  Select your payment method. After paying, enter your details and upload proof.
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* "I have paid" gate */}

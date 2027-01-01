@@ -1,0 +1,165 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import {
+  BSC_USDT_CONTRACT,
+  buildErc20TransferData,
+  usdToUsdtUnits,
+} from "@/lib/orders/crypto-payment";
+import { WalletConnectPayment } from "./WalletConnectPayment";
+
+const mocks = vi.hoisted(() => ({
+  useWalletConnect: vi.fn(),
+}));
+
+vi.mock("@/lib/walletconnect", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/walletconnect")>();
+  return { ...actual, useWalletConnect: mocks.useWalletConnect };
+});
+
+const RECIPIENT = "0xABCDEFabcdef1234567890ABCDEFabcdef123456";
+const CONNECTED = "0x1111111111111111111111111111111111111111";
+
+function hookState(overrides: Record<string, unknown> = {}) {
+  return {
+    isSupported: true,
+    address: null,
+    chainId: null,
+    connecting: false,
+    error: null,
+    clearError: vi.fn(),
+    connect: vi.fn().mockResolvedValue(undefined),
+    disconnect: vi.fn().mockResolvedValue(undefined),
+    switchToBsc: vi.fn().mockResolvedValue(undefined),
+    sendTransaction: vi.fn().mockResolvedValue("0xabc123"),
+    ...overrides,
+  };
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+  mocks.useWalletConnect.mockReset();
+});
+
+describe("WalletConnectPayment", () => {
+  it("shows a fallback note when WalletConnect is not configured", () => {
+    mocks.useWalletConnect.mockReturnValue(hookState({ isSupported: false }));
+    render(
+      <WalletConnectPayment
+        paymentMethod="crypto_usdt_bnb"
+        receivingAddress={RECIPIENT}
+        amountUsd={25}
+        projectId={undefined}
+        onTransactionHash={vi.fn()}
+      />,
+    );
+
+    expect(
+      screen.getByText(/Wallet connection is currently unavailable/i),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /connect wallet/i })).not.toBeInTheDocument();
+  });
+
+  it("calls connect when the connect button is clicked", async () => {
+    const user = userEvent.setup();
+    const state = hookState();
+    mocks.useWalletConnect.mockReturnValue(state);
+    render(
+      <WalletConnectPayment
+        paymentMethod="crypto_usdt_bnb"
+        receivingAddress={RECIPIENT}
+        amountUsd={25}
+        projectId="project-id"
+        onTransactionHash={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: /connect wallet/i }));
+    expect(state.connect).toHaveBeenCalledTimes(1);
+  });
+
+  it("switches to BNB Chain and sends a USDT BEP-20 transfer", async () => {
+    const user = userEvent.setup();
+    const state = hookState({ address: CONNECTED, chainId: 1 });
+    mocks.useWalletConnect.mockReturnValue(state);
+    const onTransactionHash = vi.fn();
+
+    render(
+      <WalletConnectPayment
+        paymentMethod="crypto_usdt_bnb"
+        receivingAddress={RECIPIENT}
+        amountUsd={25}
+        projectId="project-id"
+        onTransactionHash={onTransactionHash}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Pay 25.00 USDT" }));
+
+    expect(state.switchToBsc).toHaveBeenCalledTimes(1);
+    expect(state.sendTransaction).toHaveBeenCalledWith({
+      to: BSC_USDT_CONTRACT,
+      data: buildErc20TransferData(RECIPIENT, usdToUsdtUnits(25)),
+    });
+    expect(onTransactionHash).toHaveBeenCalledWith("0xabc123");
+    expect(screen.getByText("Transaction submitted")).toBeInTheDocument();
+    expect(screen.getByText("0xabc123")).toBeInTheDocument();
+  });
+
+  it("converts the USD total to BNB and sends native BNB", async () => {
+    const user = userEvent.setup();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue({
+        ok: true,
+        json: async () => ({ symbol: "BNB", usd: 500 }),
+      }),
+    );
+    const state = hookState({ address: CONNECTED, chainId: 56 });
+    mocks.useWalletConnect.mockReturnValue(state);
+    const onTransactionHash = vi.fn();
+
+    render(
+      <WalletConnectPayment
+        paymentMethod="crypto_bnb"
+        receivingAddress={RECIPIENT}
+        amountUsd={25}
+        projectId="project-id"
+        onTransactionHash={onTransactionHash}
+      />,
+    );
+
+    const payButton = await screen.findByRole("button", { name: "Pay 0.05 BNB" });
+    await user.click(payButton);
+
+    await waitFor(() => expect(state.sendTransaction).toHaveBeenCalledTimes(1));
+    expect(state.switchToBsc).not.toHaveBeenCalled();
+    expect(state.sendTransaction).toHaveBeenCalledWith({
+      to: RECIPIENT,
+      value: BigInt("50000000000000000"),
+    });
+    expect(onTransactionHash).toHaveBeenCalledWith("0xabc123");
+  });
+
+  it("shows a pay error when the wallet rejects", async () => {
+    const user = userEvent.setup();
+    const sendTransaction = vi.fn().mockRejectedValue(new Error("User rejected the request"));
+    mocks.useWalletConnect.mockReturnValue(
+      hookState({ address: CONNECTED, chainId: 56, sendTransaction }),
+    );
+
+    render(
+      <WalletConnectPayment
+        paymentMethod="crypto_usdt_bnb"
+        receivingAddress={RECIPIENT}
+        amountUsd={25}
+        projectId="project-id"
+        onTransactionHash={vi.fn()}
+      />,
+    );
+
+    await user.click(screen.getByRole("button", { name: "Pay 25.00 USDT" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Wallet request was cancelled.");
+  });
+});

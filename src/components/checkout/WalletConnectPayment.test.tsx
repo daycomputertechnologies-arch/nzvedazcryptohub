@@ -51,6 +51,7 @@ describe("WalletConnectPayment", () => {
         receivingAddress={RECIPIENT}
         amountUsd={25}
         projectId={undefined}
+        bnbPrice={{ status: "loading" }}
         onTransactionHash={vi.fn()}
       />,
     );
@@ -71,6 +72,7 @@ describe("WalletConnectPayment", () => {
         receivingAddress={RECIPIENT}
         amountUsd={25}
         projectId="project-id"
+        bnbPrice={{ status: "loading" }}
         onTransactionHash={vi.fn()}
       />,
     );
@@ -91,6 +93,7 @@ describe("WalletConnectPayment", () => {
         receivingAddress={RECIPIENT}
         amountUsd={25}
         projectId="project-id"
+        bnbPrice={{ status: "loading" }}
         onTransactionHash={onTransactionHash}
       />,
     );
@@ -109,13 +112,6 @@ describe("WalletConnectPayment", () => {
 
   it("converts the USD total to BNB and sends native BNB", async () => {
     const user = userEvent.setup();
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({ symbol: "BNB", usd: 500 }),
-      }),
-    );
     const state = hookState({ address: CONNECTED, chainId: 56 });
     mocks.useWalletConnect.mockReturnValue(state);
     const onTransactionHash = vi.fn();
@@ -126,6 +122,7 @@ describe("WalletConnectPayment", () => {
         receivingAddress={RECIPIENT}
         amountUsd={25}
         projectId="project-id"
+        bnbPrice={{ status: "ready", usd: 500 }}
         onTransactionHash={onTransactionHash}
       />,
     );
@@ -155,6 +152,7 @@ describe("WalletConnectPayment", () => {
         receivingAddress={RECIPIENT}
         amountUsd={25}
         projectId="project-id"
+        bnbPrice={{ status: "loading" }}
         onTransactionHash={vi.fn()}
       />,
     );

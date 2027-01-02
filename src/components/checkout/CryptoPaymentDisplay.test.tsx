@@ -23,6 +23,7 @@ const EVM_ADDRESS = "0xABCDEFabcdef1234567890ABCDEFabcdef123456";
 describe("CryptoPaymentDisplay", () => {
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it("shows the receiving address, QR code and copy button", async () => {
@@ -47,7 +48,7 @@ describe("CryptoPaymentDisplay", () => {
 
     expect(screen.getByText(SOLANA_ADDRESS)).toBeInTheDocument();
     expect(screen.getByText("49.99 USDT")).toBeInTheDocument();
-    expect(screen.getByText("Solana (SPL)")).toBeInTheDocument();
+    expect(screen.getByText("Solana (SOL)")).toBeInTheDocument();
 
     const qr = screen.getByTestId("crypto-address-qr");
     expect(qr.querySelector("svg")).not.toBeNull();
@@ -91,7 +92,13 @@ describe("CryptoPaymentDisplay", () => {
     );
   });
 
-  it("renders BNB amount copy for native BNB payments", () => {
+  it("fetches the live BNB price and shows the BNB equivalent", async () => {
+    const fetchMock = vi.fn().mockResolvedValue({
+      ok: true,
+      json: async () => ({ symbol: "BNB", usd: 500 }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
     render(
       <CryptoPaymentDisplay
         address={EVM_ADDRESS}
@@ -101,6 +108,33 @@ describe("CryptoPaymentDisplay", () => {
       />,
     );
 
+    expect(
+      screen.getByText("the USD equivalent of $25.00 in BNB"),
+    ).toBeInTheDocument();
+    expect(fetchMock).toHaveBeenCalledWith(
+      "/api/crypto/bnb-price",
+      expect.objectContaining({ cache: "no-store" }),
+    );
+
+    expect(await screen.findByText("0.05 BNB (≈ $25.00 USD)")).toBeInTheDocument();
+    expect(screen.getByTestId("bnb-quote")).toHaveTextContent("Live BNB price: $500");
+  });
+
+  it("falls back to USD wording when live BNB price is unavailable", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new Error("offline")));
+
+    render(
+      <CryptoPaymentDisplay
+        address={EVM_ADDRESS}
+        paymentMethod="crypto_bnb"
+        amountUsd={25}
+        onTransactionHash={vi.fn()}
+      />,
+    );
+
+    expect(
+      await screen.findByText(/Live BNB price is unavailable right now/),
+    ).toBeInTheDocument();
     expect(screen.getByText("the USD equivalent of $25.00 in BNB")).toBeInTheDocument();
   });
 });

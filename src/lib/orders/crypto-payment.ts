@@ -14,6 +14,11 @@ export const BSC_ADD_CHAIN_PARAMS = {
 
 export type EvmCryptoPaymentMethod = "crypto_usdt_bnb" | "crypto_bnb";
 
+export type BnbPriceState =
+  | { status: "loading" }
+  | { status: "ready"; usd: number }
+  | { status: "error" };
+
 function parseDecimalToUnits(value: number, decimals: number): bigint {
   if (!Number.isFinite(value) || value <= 0) {
     throw new Error("Invalid payment amount");

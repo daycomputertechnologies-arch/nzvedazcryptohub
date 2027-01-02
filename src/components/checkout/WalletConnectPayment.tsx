@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { CheckCircle2, Loader2, Wallet } from "lucide-react";
 import { useWalletConnect, walletErrorMessage } from "@/lib/walletconnect";
 import {
@@ -12,6 +12,7 @@ import {
   shortenAddress,
   usdToBnbWei,
   usdToUsdtUnits,
+  type BnbPriceState,
   type EvmCryptoPaymentMethod,
 } from "@/lib/orders/crypto-payment";
 
@@ -20,21 +21,18 @@ type WalletConnectPaymentProps = {
   receivingAddress: string;
   amountUsd: number;
   projectId: string | undefined;
+  bnbPrice: BnbPriceState;
   onTransactionHash: (hash: string) => void;
 };
 
 class PaymentFlowError extends Error {}
-
-type BnbPriceState =
-  | { status: "loading" }
-  | { status: "ready"; usd: number }
-  | { status: "error" };
 
 export function WalletConnectPayment({
   paymentMethod,
   receivingAddress,
   amountUsd,
   projectId,
+  bnbPrice,
   onTransactionHash,
 }: WalletConnectPaymentProps) {
   const {
@@ -51,35 +49,10 @@ export function WalletConnectPayment({
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
   const [result, setResult] = useState<{ key: string; hash: string } | null>(null);
-  const [bnbPrice, setBnbPrice] = useState<BnbPriceState>({ status: "loading" });
 
   const needsBnbPrice = paymentMethod === "crypto_bnb";
   const paymentKey = `${paymentMethod}:${receivingAddress}:${amountUsd.toFixed(2)}`;
   const paidHash = result?.key === paymentKey ? result.hash : null;
-
-  useEffect(() => {
-    if (!needsBnbPrice) return;
-    let active = true;
-    fetch("/api/crypto/bnb-price", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Price fetch failed");
-        return (await response.json()) as { usd?: number };
-      })
-      .then((data) => {
-        if (!active) return;
-        if (typeof data.usd !== "number" || !Number.isFinite(data.usd) || data.usd <= 0) {
-          setBnbPrice({ status: "error" });
-          return;
-        }
-        setBnbPrice({ status: "ready", usd: data.usd });
-      })
-      .catch(() => {
-        if (active) setBnbPrice({ status: "error" });
-      });
-    return () => {
-      active = false;
-    };
-  }, [needsBnbPrice]);
 
   const bnbWei = useMemo(() => {
     if (!needsBnbPrice) return null;

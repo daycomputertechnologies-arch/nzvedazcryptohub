@@ -1,9 +1,14 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import type { CryptoPaymentMethod } from "@/lib/orders/payment";
+import {
+  formatBnbAmount,
+  usdToBnbWei,
+  type BnbPriceState,
+} from "@/lib/orders/crypto-payment";
 import { WalletConnectPayment } from "./WalletConnectPayment";
 
 type CryptoPaymentDisplayProps = {
@@ -15,7 +20,7 @@ type CryptoPaymentDisplayProps = {
 };
 
 function networkLabelFor(method: CryptoPaymentMethod): string {
-  return method === "crypto_usdt" ? "Solana (SPL)" : "BNB Smart Chain (BEP-20)";
+  return method === "crypto_usdt" ? "Solana (SOL)" : "BNB Smart Chain (BEP-20)";
 }
 
 export function CryptoPaymentDisplay({
@@ -27,12 +32,52 @@ export function CryptoPaymentDisplay({
 }: CryptoPaymentDisplayProps) {
   const [copied, setCopied] = useState(false);
   const copiedTimer = useRef<number | null>(null);
+  const [bnbPrice, setBnbPrice] = useState<BnbPriceState>({ status: "loading" });
+
+  const needsBnbPrice = paymentMethod === "crypto_bnb";
+
+  useEffect(() => {
+    if (!needsBnbPrice) return;
+    let active = true;
+    fetch("/api/crypto/bnb-price", { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Price fetch failed");
+        return (await response.json()) as { usd?: number };
+      })
+      .then((data) => {
+        if (!active) return;
+        if (typeof data.usd !== "number" || !Number.isFinite(data.usd) || data.usd <= 0) {
+          setBnbPrice({ status: "error" });
+          return;
+        }
+        setBnbPrice({ status: "ready", usd: data.usd });
+      })
+      .catch(() => {
+        if (active) setBnbPrice({ status: "error" });
+      });
+    return () => {
+      active = false;
+    };
+  }, [needsBnbPrice]);
+
+  const bnbWei = useMemo(() => {
+    if (!needsBnbPrice || bnbPrice.status !== "ready") return null;
+    try {
+      return usdToBnbWei(amountUsd, bnbPrice.usd);
+    } catch {
+      return null;
+    }
+  }, [needsBnbPrice, bnbPrice, amountUsd]);
+
+  const bnbDisplay = bnbWei !== null ? formatBnbAmount(bnbWei) : null;
 
   const networkLabel = networkLabelFor(paymentMethod);
   const assetLabel =
     paymentMethod === "crypto_usdt" || paymentMethod === "crypto_usdt_bnb"
       ? `${amountUsd.toFixed(2)} USDT`
-      : `the USD equivalent of $${amountUsd.toFixed(2)} in BNB`;
+      : bnbDisplay
+        ? `${bnbDisplay} BNB (≈ $${amountUsd.toFixed(2)} USD)`
+        : `the USD equivalent of $${amountUsd.toFixed(2)} in BNB`;
   const shortAsset =
     paymentMethod === "crypto_usdt" || paymentMethod === "crypto_usdt_bnb" ? "USDT" : "BNB";
   const isEvmMethod = paymentMethod !== "crypto_usdt";
@@ -72,6 +117,17 @@ export function CryptoPaymentDisplay({
       <p className="mt-2 text-sm text-text">
         Send <strong>{assetLabel}</strong> on {networkLabel} to:
       </p>
+      {needsBnbPrice && (
+        <p className="mt-1 text-xs text-text-muted" data-testid="bnb-quote">
+          {bnbPrice.status === "loading"
+            ? "Fetching live BNB price..."
+            : bnbPrice.status === "error"
+              ? "Live BNB price is unavailable right now. The exact BNB amount is calculated when you pay."
+              : bnbDisplay
+                ? `Live BNB price: $${bnbPrice.usd.toLocaleString("en-US", { maximumFractionDigits: 2 })}. Amount rounded up to 6 decimal places.`
+                : "Live BNB price is unavailable right now. The exact BNB amount is calculated when you pay."}
+        </p>
+      )}
 
       <div className="mt-3 grid items-start gap-4 sm:grid-cols-[minmax(0,1fr)_180px]">
         <div>
@@ -125,6 +181,7 @@ export function CryptoPaymentDisplay({
           receivingAddress={address}
           amountUsd={amountUsd}
           projectId={walletConnectProjectId}
+          bnbPrice={bnbPrice}
           onTransactionHash={onTransactionHash}
         />
       )}

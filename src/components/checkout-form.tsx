@@ -422,7 +422,7 @@ export default function CheckoutForm() {
                 {isCrypto && (
                   <p className="text-xs text-text-muted">
                     Network: {paymentMethod === "crypto_usdt"
-                      ? "Solana (USDT, SPL)"
+                      ? "Solana (USDT, SOL)"
                       : paymentMethod === "crypto_usdt_bnb"
                         ? "BNB Smart Chain (USDT, BEP-20)"
                         : "BNB Smart Chain (BNB, BEP-20)"}.

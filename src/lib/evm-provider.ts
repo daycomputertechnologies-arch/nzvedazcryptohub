@@ -11,7 +11,6 @@ export type EvmTransactionRequest = {
 
 export type EvmRequestProvider = {
   request<T = unknown>(args: { method: string; params?: unknown[] | object }): Promise<T>;
-  accounts?: string[];
   chainId?: string | number;
 };
 

@@ -96,10 +96,14 @@ export function WalletConnectPayment({
   const isOnBsc = chainId === BSC_CHAIN_ID;
   const bnbDisplay = bnbWei !== null ? formatBnbAmount(bnbWei) : null;
 
-  const handleInjectedConnect = async (wallet: DetectedWallet) => {
+  const resetErrors = () => {
     setPayError(null);
     clearInjectedError();
     clearWalletConnectError();
+  };
+
+  const handleInjectedConnect = async (wallet: DetectedWallet) => {
+    resetErrors();
     setPendingWalletId(wallet.id);
     try {
       await connectInjectedWallet(wallet);
@@ -109,17 +113,14 @@ export function WalletConnectPayment({
   };
 
   const handleWalletConnect = async () => {
-    setPayError(null);
-    clearInjectedError();
-    clearWalletConnectError();
+    resetErrors();
     await connectWalletConnect();
   };
 
   const handleDisconnect = async () => {
-    setPayError(null);
-    clearInjectedError();
-    clearWalletConnectError();
-    await Promise.all([disconnectInjectedWallet(), disconnectWalletConnect()]);
+    resetErrors();
+    disconnectInjectedWallet();
+    await disconnectWalletConnect();
   };
 
   const handlePay = async () => {

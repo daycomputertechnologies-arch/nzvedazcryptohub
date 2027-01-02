@@ -175,6 +175,7 @@ export function useInjectedWallet() {
             : null;
         setAddress(next);
         if (!next) {
+          providerRef.current = null;
           setWallet(null);
           setChainId(null);
         }
@@ -205,7 +206,7 @@ export function useInjectedWallet() {
   );
 
   const connect = useCallback(
-    async (nextWallet: DetectedWallet): Promise<boolean> => {
+    async (nextWallet: DetectedWallet): Promise<void> => {
       setError(null);
       setConnecting(true);
       try {
@@ -230,10 +231,8 @@ export function useInjectedWallet() {
         setWallet(nextWallet);
         setAddress(account);
         setChainId(parseChainId(rawChain));
-        return true;
       } catch (err) {
         setError(walletErrorMessage(err));
-        return false;
       } finally {
         setConnecting(false);
       }
@@ -241,7 +240,7 @@ export function useInjectedWallet() {
     [attach],
   );
 
-  const disconnect = useCallback(async () => {
+  const disconnect = useCallback(() => {
     detach();
     providerRef.current = null;
     setError(null);

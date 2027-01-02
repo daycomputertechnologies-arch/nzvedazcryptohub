@@ -2,7 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { CheckCircle2, Loader2, Wallet } from "lucide-react";
-import { useWalletConnect, walletErrorMessage } from "@/lib/walletconnect";
+import {
+  useInjectedWallet,
+  useInjectedWallets,
+  type DetectedWallet,
+} from "@/lib/injected-wallets";
+import { walletErrorMessage } from "@/lib/evm-provider";
+import { useWalletConnect } from "@/lib/walletconnect";
 import {
   BSC_CHAIN_ID,
   BSC_EXPLORER_URL,
@@ -36,16 +42,30 @@ export function WalletConnectPayment({
   onTransactionHash,
 }: WalletConnectPaymentProps) {
   const {
-    address,
-    chainId,
-    connecting,
-    error,
-    clearError,
-    connect,
-    disconnect,
-    switchToBsc,
-    sendTransaction,
+    address: walletConnectAddress,
+    chainId: walletConnectChainId,
+    connecting: walletConnectConnecting,
+    error: walletConnectError,
+    clearError: clearWalletConnectError,
+    connect: connectWalletConnect,
+    disconnect: disconnectWalletConnect,
+    switchToBsc: switchWalletConnectToBsc,
+    sendTransaction: sendWalletConnectTransaction,
   } = useWalletConnect(projectId);
+  const injectedWallets = useInjectedWallets();
+  const {
+    wallet: injectedWallet,
+    address: injectedAddress,
+    chainId: injectedChainId,
+    connecting: injectedConnecting,
+    error: injectedError,
+    clearError: clearInjectedError,
+    connect: connectInjectedWallet,
+    disconnect: disconnectInjectedWallet,
+    switchToBsc: switchInjectedToBsc,
+    sendTransaction: sendInjectedTransaction,
+  } = useInjectedWallet();
+  const [pendingWalletId, setPendingWalletId] = useState<string | null>(null);
   const [paying, setPaying] = useState(false);
   const [payError, setPayError] = useState<string | null>(null);
   const [result, setResult] = useState<{ key: string; hash: string } | null>(null);
@@ -53,6 +73,15 @@ export function WalletConnectPayment({
   const needsBnbPrice = paymentMethod === "crypto_bnb";
   const paymentKey = `${paymentMethod}:${receivingAddress}:${amountUsd.toFixed(2)}`;
   const paidHash = result?.key === paymentKey ? result.hash : null;
+
+  const usingInjected = Boolean(injectedAddress);
+  const address = usingInjected ? injectedAddress : walletConnectAddress;
+  const chainId = usingInjected ? injectedChainId : walletConnectChainId;
+  const connecting = injectedConnecting || walletConnectConnecting;
+  const connectionError = injectedError ?? walletConnectError;
+  const connectedVia = usingInjected
+    ? (injectedWallet?.name ?? "Browser wallet")
+    : "WalletConnect";
 
   const bnbWei = useMemo(() => {
     if (!needsBnbPrice) return null;
@@ -64,26 +93,33 @@ export function WalletConnectPayment({
     }
   }, [needsBnbPrice, bnbPrice, amountUsd]);
 
-  if (!projectId) {
-    return (
-      <div className="mt-4 border-t border-border pt-4">
-        <p className="text-xs font-medium uppercase tracking-[0.14em] text-brand-teal">
-          Connect wallet
-        </p>
-        <p className="mt-2 text-xs text-text-muted">
-          Wallet connection is currently unavailable. Scan the QR code or copy the address above
-          to pay from any wallet app.
-        </p>
-      </div>
-    );
-  }
-
   const isOnBsc = chainId === BSC_CHAIN_ID;
   const bnbDisplay = bnbWei !== null ? formatBnbAmount(bnbWei) : null;
 
-  const handleConnect = async () => {
+  const handleInjectedConnect = async (wallet: DetectedWallet) => {
     setPayError(null);
-    await connect();
+    clearInjectedError();
+    clearWalletConnectError();
+    setPendingWalletId(wallet.id);
+    try {
+      await connectInjectedWallet(wallet);
+    } finally {
+      setPendingWalletId(null);
+    }
+  };
+
+  const handleWalletConnect = async () => {
+    setPayError(null);
+    clearInjectedError();
+    clearWalletConnectError();
+    await connectWalletConnect();
+  };
+
+  const handleDisconnect = async () => {
+    setPayError(null);
+    clearInjectedError();
+    clearWalletConnectError();
+    await Promise.all([disconnectInjectedWallet(), disconnectWalletConnect()]);
   };
 
   const handlePay = async () => {
@@ -96,6 +132,11 @@ export function WalletConnectPayment({
           "BNB price is unavailable right now. Pay by scanning the QR code instead.",
         );
       }
+
+      const switchToBsc = usingInjected ? switchInjectedToBsc : switchWalletConnectToBsc;
+      const sendTransaction = usingInjected
+        ? sendInjectedTransaction
+        : sendWalletConnectTransaction;
 
       if (chainId !== BSC_CHAIN_ID) {
         await switchToBsc();
@@ -127,31 +168,105 @@ export function WalletConnectPayment({
   return (
     <div className="mt-4 border-t border-border pt-4">
       <p className="text-xs font-medium uppercase tracking-[0.14em] text-brand-teal">
-        Connect wallet (WalletConnect)
+        {address ? "Pay from connected wallet" : "Connect wallet"}
       </p>
 
       {!address ? (
-        <div className="mt-2 space-y-2">
-          <button
-            type="button"
-            onClick={handleConnect}
-            disabled={connecting}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-surface-2 px-4 py-3 text-sm font-medium text-text transition-colors hover:border-brand-blue/50 hover:bg-surface disabled:opacity-60 sm:w-auto"
-          >
-            {connecting ? (
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-            ) : (
-              <Wallet className="h-4 w-4" aria-hidden="true" />
-            )}
-            {connecting ? "Connecting..." : "Connect wallet"}
-          </button>
-          <p className="text-xs text-text-muted">
-            Open WalletConnect to pay directly from a wallet on BNB Smart Chain. Prefer not to
-            connect? Scan the QR code or copy the address above.
-          </p>
-          {error && (
+        <div className="mt-2 space-y-3">
+          {injectedWallets.length > 0 ? (
+            <div className="space-y-2">
+              <p className="text-xs font-medium text-text-secondary">
+                {injectedWallets.length > 1 ? "Browser wallets detected" : "Browser wallet detected"}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {injectedWallets.map((wallet) => {
+                  const isPending = pendingWalletId === wallet.id;
+                  return (
+                    <button
+                      key={wallet.id}
+                      type="button"
+                      onClick={() => handleInjectedConnect(wallet)}
+                      disabled={connecting}
+                      className="inline-flex items-center justify-center gap-2 rounded-lg border border-border bg-surface-2 px-4 py-3 text-sm font-medium text-text transition-colors hover:border-brand-blue/50 hover:bg-surface disabled:opacity-60"
+                    >
+                      {isPending ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      ) : wallet.icon ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- EIP-6963 icons are inline data URIs.
+                        <img
+                          src={wallet.icon}
+                          alt=""
+                          aria-hidden="true"
+                          className="h-4 w-4 rounded"
+                        />
+                      ) : (
+                        <span
+                          aria-hidden="true"
+                          className="flex h-4 w-4 items-center justify-center rounded bg-brand-teal/20 text-[10px] font-semibold text-brand-teal"
+                        >
+                          {wallet.name.charAt(0).toUpperCase()}
+                        </span>
+                      )}
+                      {isPending ? "Connecting..." : `Connect ${wallet.name}`}
+                    </button>
+                  );
+                })}
+              </div>
+              <p className="text-xs text-text-muted">
+                Connect directly with your installed wallet extension. No QR code needed.
+              </p>
+            </div>
+          ) : (
+            <p className="text-xs text-text-muted">
+              No browser wallet extension detected. Install one such as{" "}
+              <a
+                href="https://metamask.io/download/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-brand-blue hover:underline"
+              >
+                MetaMask
+              </a>{" "}
+              to connect in one click, or use WalletConnect below.
+            </p>
+          )}
+
+          {projectId ? (
+            <div className="space-y-2 border-t border-border pt-3">
+              <p className="text-xs font-medium text-text-secondary">WalletConnect</p>
+              <button
+                type="button"
+                onClick={handleWalletConnect}
+                disabled={connecting}
+                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border bg-surface-2 px-4 py-3 text-sm font-medium text-text transition-colors hover:border-brand-blue/50 hover:bg-surface disabled:opacity-60 sm:w-auto"
+              >
+                {walletConnectConnecting ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Wallet className="h-4 w-4" aria-hidden="true" />
+                )}
+                {walletConnectConnecting ? "Connecting..." : "Connect wallet"}
+              </button>
+              <p className="text-xs text-text-muted">
+                Open WalletConnect to pay directly from a mobile wallet or a wallet on BNB Smart
+                Chain. Prefer not to connect? Scan the QR code or copy the address above.
+              </p>
+            </div>
+          ) : injectedWallets.length > 0 ? (
+            <p className="text-xs text-text-muted">
+              WalletConnect is not configured. Connect with your browser wallet above, or scan
+              the QR code to pay from any wallet app.
+            </p>
+          ) : (
+            <p className="text-xs text-text-muted">
+              Wallet connection is currently unavailable. Scan the QR code or copy the address
+              above to pay from any wallet app.
+            </p>
+          )}
+
+          {connectionError && (
             <p className="text-xs text-red-400" role="alert">
-              {error}
+              {connectionError}
             </p>
           )}
         </div>
@@ -167,15 +282,12 @@ export function WalletConnectPayment({
                 <p className="font-mono text-xs text-text-muted" title={address}>
                   {shortenAddress(address)}
                 </p>
+                <p className="text-[11px] text-text-muted">via {connectedVia}</p>
               </div>
             </div>
             <button
               type="button"
-              onClick={() => {
-                clearError();
-                setPayError(null);
-                void disconnect();
-              }}
+              onClick={() => void handleDisconnect()}
               className="rounded-md border border-border bg-bg px-2.5 py-1.5 text-xs text-text-muted transition-colors hover:text-text"
             >
               Disconnect
@@ -246,9 +358,9 @@ export function WalletConnectPayment({
               {payError}
             </p>
           )}
-          {error && !payError && (
+          {connectionError && !payError && (
             <p className="text-xs text-red-400" role="alert">
-              {error}
+              {connectionError}
             </p>
           )}
         </div>
